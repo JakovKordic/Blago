@@ -1,0 +1,19 @@
+# Build artifacts
+build/
+cmake-build-*/
+
+# Generated ANTLR files
+generated/
+*.interp
+*.tokens
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# ANTLR internal files
+**/.antlr/
