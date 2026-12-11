@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(BLAGO LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(antlr4-runtime CONFIG REQUIRED)
+
+find_package(Threads REQUIRED)
+
+add_executable(blago
+    src/main.cpp
+    generated/BlagoLexer.cpp
+    generated/BlagoParser.cpp
+    generated/BlagoBaseVisitor.cpp
+    generated/BlagoVisitor.cpp
+)
+
+target_link_libraries(blago PRIVATE antlr4_shared)
