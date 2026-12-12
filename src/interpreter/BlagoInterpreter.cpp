@@ -4,6 +4,89 @@
 #include <string>
 #include <iostream>
 
+Value toValue(const antlrcpp::Any& value) {
+    if (value.type() == typeid(int)) return std::any_cast<int>(value);
+    if (value.type() == typeid(float)) return std::any_cast<float>(value);
+    if (value.type() == typeid(bool)) return std::any_cast<bool>(value);
+    if (value.type() == typeid(char)) return std::any_cast<char>(value);
+    if (value.type() == typeid(std::string)) return std::any_cast<std::string>(value);
+
+    throw std::runtime_error("Unsupported variable value");
+}
+
+antlrcpp::Any toAny(const Value& value) {
+    return std::visit([](const auto& item) -> antlrcpp::Any {
+        return item;
+    }, value);
+}
+
+antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) {
+    std::string name = ctx->IDENTIFIER()->getText();
+    std::string type = ctx->type()->getText();
+
+    if (variables.find(name) != variables.end()) {
+        throw std::runtime_error("Variable '" + name + "' is already declared");
+    }
+
+    auto result = visit(ctx->expression());
+    Value value = toValue(result);
+
+    bool validType =
+        (type == "int" && std::holds_alternative<int>(value)) ||
+        (type == "float" && std::holds_alternative<float>(value)) ||
+        (type == "bool" && std::holds_alternative<bool>(value)) ||
+        (type == "char" && std::holds_alternative<char>(value)) ||
+        (type == "string" && std::holds_alternative<std::string>(value));
+
+    if (!validType) {
+        throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
+    }
+
+    variables[name] = {type, value};
+
+    return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitAssignment(BlagoParser::AssignmentContext* ctx) {
+    std::string name = ctx->IDENTIFIER()->getText();
+
+    auto it = variables.find(name);
+
+    if (it == variables.end()) {
+        throw std::runtime_error("Variable '" + name + "' is not declared");
+    }
+
+    auto result = visit(ctx->expression());
+    Value value = toValue(result);
+
+    bool validType =
+        (it->second.type == "int" && std::holds_alternative<int>(value)) ||
+        (it->second.type == "float" && std::holds_alternative<float>(value)) ||
+        (it->second.type == "bool" && std::holds_alternative<bool>(value)) ||
+        (it->second.type == "char" && std::holds_alternative<char>(value)) ||
+        (it->second.type == "string" && std::holds_alternative<std::string>(value));
+
+    if (!validType) {
+        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
+    }
+
+    it->second.value = value;
+
+    return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitVariable(BlagoParser::VariableContext* ctx) {
+    std::string name = ctx->IDENTIFIER()->getText();
+
+    auto it = variables.find(name);
+
+    if (it == variables.end()) {
+        throw std::runtime_error("Variable '" + name + "' is not declared");
+    }
+
+    return toAny(it->second.value);
+}
+
 antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
     if (ctx->NOT()) {
         auto value = visit(ctx->factor());
@@ -26,6 +109,10 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
     if (ctx->STRING_LITERAL()) {
         std::string value = ctx->STRING_LITERAL()->getText();
         return value.substr(1, value.length() - 2);
+    }
+
+    if (ctx->variable()) {
+        return visit(ctx->variable());
     }
 
     return visit(ctx->expression());
@@ -244,3 +331,4 @@ antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext
 antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {
     return visit(ctx->logicalOr());
 }
+

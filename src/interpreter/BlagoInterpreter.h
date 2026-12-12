@@ -1,8 +1,13 @@
 #pragma once
 
+#include <string>
+#include <unordered_map>
+#include "Variable.h"
 #include "BlagoBaseVisitor.h"
 
 class BlagoInterpreter : public BlagoBaseVisitor {
+private:
+    std::unordered_map<std::string, Variable> variables;
 public:
     antlrcpp::Any visitFactor(BlagoParser::FactorContext* ctx) override;
     antlrcpp::Any visitTerm(BlagoParser::TermContext* ctx) override;
@@ -13,4 +18,7 @@ public:
     antlrcpp::Any visitPrintStatement(BlagoParser::PrintStatementContext* ctx) override;
     antlrcpp::Any visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) override;
     antlrcpp::Any visitIfStatement(BlagoParser::IfStatementContext* ctx) override;
+    antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
+    antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
+    antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;
 };

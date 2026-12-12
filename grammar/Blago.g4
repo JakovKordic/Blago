@@ -7,6 +7,24 @@ program
 statement
     : printStatement
     | ifStatement
+    | variableDeclaration
+    | assignment
+    ;
+
+variableDeclaration
+    : type IDENTIFIER ASSIGN expression SEMICOLON
+    ;
+
+assignment
+    : IDENTIFIER ASSIGN expression SEMICOLON
+    ;
+
+type
+    : INT
+    | FLOAT
+    | STRING
+    | BOOL
+    | CHAR
     ;
 
 printStatement
@@ -56,7 +74,12 @@ factor
     | INTEGER_LITERAL
     | STRING_LITERAL
     | BOOLEAN_LITERAL
+    | variable
     | LPAREN expression RPAREN
+    ;
+
+variable
+    : IDENTIFIER
     ;
 
 PRINT
@@ -142,6 +165,30 @@ RBRACE
     : '}'
     ;
 
+INT
+    : 'int'
+    ;
+
+FLOAT
+    : 'float'
+    ;
+
+STRING
+    : 'string'
+    ;
+
+BOOL
+    : 'bool'
+    ;
+
+CHAR
+    : 'char'
+    ;
+
+ASSIGN
+    : '='
+    ;
+
 FLOAT_LITERAL
     : [0-9]+ '.' [0-9]+
     ;
@@ -157,6 +204,10 @@ BOOLEAN_LITERAL
 
 STRING_LITERAL
     : '"' (~["\\] | '\\' .)* '"'
+    ;
+
+IDENTIFIER
+    : [a-zA-Z_][a-zA-Z0-9_]*
     ;
 
 WHITESPACE
