@@ -13,7 +13,21 @@ printStatement
     ;
 
 expression
-    : expression (PLUS | MINUS) term
+    : logicalOr
+    ;
+
+logicalOr
+    : logicalOr OR logicalAnd
+    | logicalAnd
+    ;
+
+logicalAnd
+    : logicalAnd AND arithmeticExpression
+    | arithmeticExpression
+    ;
+
+arithmeticExpression
+    : arithmeticExpression (PLUS | MINUS) term
     | term
     ;
 
@@ -23,7 +37,8 @@ term
     ;
 
 factor
-    : FLOAT_LITERAL
+    : NOT factor
+    | FLOAT_LITERAL
     | INTEGER_LITERAL
     | STRING_LITERAL
     | BOOLEAN_LITERAL
@@ -60,6 +75,17 @@ MULTIPLY
 
 DIVIDE
     : '/'
+    ;
+
+AND
+    : '&&'
+    ;
+
+OR
+    : '||'
+    ;
+NOT
+    : '!'
     ;
 
 FLOAT_LITERAL

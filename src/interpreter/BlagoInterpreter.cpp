@@ -4,6 +4,11 @@
 #include <iostream>
 
 antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
+    if (ctx->NOT()) {
+        auto value = visit(ctx->factor());
+        return !std::any_cast<bool>(value);
+    }
+
     if (ctx->INTEGER_LITERAL()) {
         return std::stoi(ctx->INTEGER_LITERAL()->getText());
     } 
@@ -57,12 +62,12 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
     return leftValue / rightValue;
 }
 
-antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {
-    if (ctx->expression() == nullptr) {
+antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::ArithmeticExpressionContext* ctx) {
+    if (ctx->arithmeticExpression() == nullptr) {
         return visit(ctx->term());
     }
 
-    auto left = visit(ctx->expression());
+    auto left = visit(ctx->arithmeticExpression());
     auto right = visit(ctx->term());
 
     if (ctx->PLUS()) {
@@ -120,6 +125,38 @@ antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* 
     return leftValue - rightValue;
 }
 
+antlrcpp::Any BlagoInterpreter::visitLogicalAnd(BlagoParser::LogicalAndContext* ctx) {
+    if (ctx->logicalAnd() == nullptr) {
+        return visit(ctx->arithmeticExpression());
+    }
+
+    auto left = visit(ctx->logicalAnd());
+    bool leftValue = std::any_cast<bool>(left);
+
+    if (!leftValue) {
+        return false;
+    }
+
+    auto right = visit(ctx->arithmeticExpression());
+    return std::any_cast<bool>(right);
+}
+
+antlrcpp::Any BlagoInterpreter::visitLogicalOr(BlagoParser::LogicalOrContext* ctx) {
+    if (ctx->logicalOr() == nullptr) {
+        return visit(ctx->logicalAnd());
+    }
+
+    auto left = visit(ctx->logicalOr());
+    bool leftValue = std::any_cast<bool>(left);
+
+    if (leftValue) {
+        return true;
+    }
+
+    auto right = visit(ctx->logicalAnd());
+    return std::any_cast<bool>(right);
+}
+
 antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementContext* ctx) {
     auto result = visit(ctx->expression());
 
@@ -134,4 +171,8 @@ antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementC
     }
 
     return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {
+    return visit(ctx->logicalOr());
 }
