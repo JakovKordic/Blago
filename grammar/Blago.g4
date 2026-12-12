@@ -24,6 +24,7 @@ term
 
 factor
     : INTEGER_LITERAL
+    | STRING_LITERAL
     | LPAREN expression RPAREN
     ;
 
@@ -61,6 +62,10 @@ DIVIDE
 
 INTEGER_LITERAL
     : [0-9]+
+    ;
+
+STRING_LITERAL
+    : '"' (~["\\] | '\\' .)* '"'
     ;
 
 WHITESPACE
