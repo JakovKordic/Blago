@@ -103,7 +103,24 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
 
     if (ctx->CHAR_LITERAL()) {
         std::string value = ctx->CHAR_LITERAL()->getText();
-        return value[1];
+        char character = value[1];
+        
+        if (character == '\\') {
+            char escapeChar = value[2];
+            switch (escapeChar) {
+                case 'n': return '\n';
+                case 't': return '\t';
+                case 'r': return '\r';
+                case '\\': return '\\';
+                case '\'': return '\'';
+                case '"': return '"';
+                case '0': return '\0';
+                default:
+                    throw std::runtime_error("Invalid escape sequence: \\" + std::string(1, escapeChar));
+            }
+        }
+
+        return character;
     }
 
     if (ctx->BOOLEAN_LITERAL()) {
