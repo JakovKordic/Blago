@@ -101,6 +101,11 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
         return std::stof(ctx->FLOAT_LITERAL()->getText());
     }
 
+    if (ctx->CHAR_LITERAL()) {
+        std::string value = ctx->CHAR_LITERAL()->getText();
+        return value[1];
+    }
+
     if (ctx->BOOLEAN_LITERAL()) {
         std::string value = ctx->BOOLEAN_LITERAL()->getText();
         return value == "true";
@@ -300,6 +305,8 @@ antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementC
         std::cout << std::any_cast<int>(result) << '\n';
     } else if (result.type() == typeid(float)) {
         std::cout << std::any_cast<float>(result) << '\n';
+    } else if (result.type() == typeid(char)) {
+        std::cout << std::any_cast<char>(result) << '\n';
     } else if (result.type() == typeid(bool)) {
         std::cout << (std::any_cast<bool>(result) ? "true" : "false") << '\n';
     } else if (result.type() == typeid(std::string)) {

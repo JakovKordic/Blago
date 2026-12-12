@@ -73,6 +73,7 @@ factor
     | FLOAT_LITERAL
     | INTEGER_LITERAL
     | STRING_LITERAL
+    | CHAR_LITERAL
     | BOOLEAN_LITERAL
     | variable
     | LPAREN expression RPAREN
@@ -195,6 +196,10 @@ FLOAT_LITERAL
 
 INTEGER_LITERAL
     : [0-9]+
+    ;
+
+CHAR_LITERAL
+    : '\'' (~['\\] | '\\' .) '\''
     ;
 
 BOOLEAN_LITERAL
