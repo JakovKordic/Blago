@@ -23,7 +23,8 @@ term
     ;
 
 factor
-    : INTEGER_LITERAL
+    : FLOAT_LITERAL
+    | INTEGER_LITERAL
     | STRING_LITERAL
     | LPAREN expression RPAREN
     ;
@@ -58,6 +59,10 @@ MULTIPLY
 
 DIVIDE
     : '/'
+    ;
+
+FLOAT_LITERAL
+    : [0-9]+ '.' [0-9]+
     ;
 
 INTEGER_LITERAL
