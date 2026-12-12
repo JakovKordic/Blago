@@ -6,10 +6,19 @@ program
 
 statement
     : printStatement
+    | ifStatement
     ;
 
 printStatement
     : PRINT LPAREN expression RPAREN SEMICOLON
+    ;
+
+ifStatement
+    : IF LPAREN expression RPAREN block
+    ;
+
+block
+    : LBRACE statement* RBRACE
     ;
 
 expression
@@ -115,6 +124,18 @@ GREATER
 
 LESS
     : '<'
+    ;
+
+IF
+    : 'if'
+    ;
+
+LBRACE
+    : '{'
+    ;
+
+RBRACE
+    : '}'
     ;
 
 FLOAT_LITERAL

@@ -12,4 +12,5 @@ public:
     antlrcpp::Any visitLogicalOr(BlagoParser::LogicalOrContext* ctx) override;
     antlrcpp::Any visitPrintStatement(BlagoParser::PrintStatementContext* ctx) override;
     antlrcpp::Any visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) override;
+    antlrcpp::Any visitIfStatement(BlagoParser::IfStatementContext* ctx) override;
 };
