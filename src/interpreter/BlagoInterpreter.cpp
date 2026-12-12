@@ -230,8 +230,14 @@ antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext
     }
 
     if (std::any_cast<bool>(condition)) {
-        return visit(ctx->block());
+        return visit(ctx->block(0));
     }
+
+    if (ctx->ELSE()) {
+        return visit(ctx->block(1));
+    }
+
+    return nullptr;
 
     return nullptr;
 }

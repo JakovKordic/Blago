@@ -14,7 +14,7 @@ printStatement
     ;
 
 ifStatement
-    : IF LPAREN expression RPAREN block
+    : IF LPAREN expression RPAREN block (ELSE block)?
     ;
 
 block
@@ -128,6 +128,10 @@ LESS
 
 IF
     : 'if'
+    ;
+
+ELSE
+    : 'else'
     ;
 
 LBRACE
