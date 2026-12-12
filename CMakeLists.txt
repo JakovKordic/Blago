@@ -12,6 +12,7 @@ find_package(Threads REQUIRED)
 
 add_executable(blago
     src/main.cpp
+    src/errors/BlagoErrorListener.cpp
     generated/BlagoLexer.cpp
     generated/BlagoParser.cpp
     generated/BlagoBaseVisitor.cpp
@@ -19,3 +20,7 @@ add_executable(blago
 )
 
 target_link_libraries(blago PRIVATE antlr4_shared)
+
+target_include_directories(blago PRIVATE
+    generated
+)
