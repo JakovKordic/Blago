@@ -6,6 +6,7 @@
 #include "BlagoLexer.h"
 #include "BlagoParser.h"
 #include "errors/BlagoErrorListener.h"
+#include "interpreter/BlagoInterpreter.h"
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
@@ -38,7 +39,7 @@ int main(int argc, char* argv[]) {
     parser.addErrorListener(&errorListener);
 
     auto* tree = parser.program();
-    
+
     if (errorListener.getLexerErrors() > 0 || errorListener.getParserErrors() > 0) {
         std::cerr << "Failed with: " 
                   << errorListener.getLexerErrors() << " lexer errors and "
@@ -53,6 +54,8 @@ int main(int argc, char* argv[]) {
         }
         return 1;
     }
-    std::cout << "BLAGO interpreter\n";
+    BlagoInterpreter interpreter;
+    interpreter.visit(tree);
+
     return 0;
 }

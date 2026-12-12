@@ -13,6 +13,7 @@ find_package(Threads REQUIRED)
 add_executable(blago
     src/main.cpp
     src/errors/BlagoErrorListener.cpp
+    src/interpreter/BlagoInterpreter.cpp
     generated/BlagoLexer.cpp
     generated/BlagoParser.cpp
     generated/BlagoBaseVisitor.cpp
