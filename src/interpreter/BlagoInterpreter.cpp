@@ -223,21 +223,20 @@ antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementC
 }
 
 antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext* ctx) {
-    auto condition = visit(ctx->expression());
+    for (size_t i = 0; i < ctx->expression().size(); i++) {
+        auto condition = visit(ctx->expression(i));
 
-    if (condition.type() != typeid(bool)) {
-        throw std::runtime_error("If condition must be a boolean value");
+        if (condition.type() != typeid(bool)) {
+            throw std::runtime_error("If condition must be a boolean value");
+        }
+
+        if (std::any_cast<bool>(condition)) {
+            return visit(ctx->block(i));
+        }
     }
-
-    if (std::any_cast<bool>(condition)) {
-        return visit(ctx->block(0));
+    if (ctx->block().size() > ctx->expression().size()) {
+        return visit(ctx->block(ctx->block().size() - 1));
     }
-
-    if (ctx->ELSE()) {
-        return visit(ctx->block(1));
-    }
-
-    return nullptr;
 
     return nullptr;
 }

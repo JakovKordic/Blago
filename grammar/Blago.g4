@@ -14,7 +14,7 @@ printStatement
     ;
 
 ifStatement
-    : IF LPAREN expression RPAREN block (ELSE block)?
+    : IF LPAREN expression RPAREN block (ELSE IF LPAREN expression RPAREN block)* (ELSE block)?
     ;
 
 block
