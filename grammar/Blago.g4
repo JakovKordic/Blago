@@ -9,15 +9,22 @@ statement
     ;
 
 printStatement
-    : PRINT LPAREN INTEGER_LITERAL RPAREN SEMICOLON
+    : PRINT LPAREN expression RPAREN SEMICOLON
     ;
 
-INTEGER_LITERAL
-    : [0-9]+
+expression
+    : expression (PLUS | MINUS) term
+    | term
     ;
 
-WHITESPACE
-    : [ \t\r\n]+ -> skip
+term
+    : term (MULTIPLY | DIVIDE) factor
+    | factor
+    ;
+
+factor
+    : INTEGER_LITERAL
+    | LPAREN expression RPAREN
     ;
 
 PRINT
@@ -34,4 +41,28 @@ RPAREN
 
 SEMICOLON
     : ';'
+    ;
+
+PLUS
+    : '+'
+    ;
+
+MINUS
+    : '-'
+    ;
+
+MULTIPLY
+    : '*'
+    ;
+
+DIVIDE
+    : '/'
+    ;
+
+INTEGER_LITERAL
+    : [0-9]+
+    ;
+
+WHITESPACE
+    : [ \t\r\n]+ -> skip
     ;

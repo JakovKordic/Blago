@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
     parser.addErrorListener(&errorListener);
 
     auto* tree = parser.program();
-
+    
     if (errorListener.getLexerErrors() > 0 || errorListener.getParserErrors() > 0) {
         std::cerr << "Failed with: " 
                   << errorListener.getLexerErrors() << " lexer errors and "
