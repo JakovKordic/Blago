@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 
 #include "antlr4-runtime.h"
 #include "BlagoLexer.h"
@@ -55,7 +56,12 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     BlagoInterpreter interpreter;
-    interpreter.visit(tree);
 
+    try {
+        interpreter.visit(tree);
+    } catch (const std::runtime_error& error) {
+        std::cerr << "Runtime error: " << error.what() << '\n';
+        return 1;
+    }
     return 0;
 }

@@ -1,4 +1,5 @@
 #include "BlagoInterpreter.h"
+#include <stdexcept>
 #include <any>
 #include <string>
 #include <iostream>
@@ -125,9 +126,57 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
     return leftValue - rightValue;
 }
 
+antlrcpp::Any BlagoInterpreter::visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) {
+    auto left = visit(ctx->arithmeticExpression(0));
+
+    if (ctx->arithmeticExpression().size() == 1) {
+        return left;
+    }
+
+    auto right = visit(ctx->arithmeticExpression(1));
+
+    if (
+        (left.type() == typeid(int) || left.type() == typeid(float)) &&
+        (right.type() == typeid(int) || right.type() == typeid(float))
+    ) {
+        float leftValue = left.type() == typeid(int)
+            ? static_cast<float>(std::any_cast<int>(left))
+            : std::any_cast<float>(left);
+
+        float rightValue = right.type() == typeid(int)
+            ? static_cast<float>(std::any_cast<int>(right))
+            : std::any_cast<float>(right);
+
+        if (ctx->GREATER()) return leftValue > rightValue;
+        if (ctx->LESS()) return leftValue < rightValue;
+        if (ctx->GREATER_EQUAL()) return leftValue >= rightValue;
+        if (ctx->LESS_EQUAL()) return leftValue <= rightValue;
+        if (ctx->EQUAL()) return leftValue == rightValue;
+        if (ctx->NOT_EQUAL()) return leftValue != rightValue;
+    }
+
+    if (left.type() == typeid(std::string) && right.type() == typeid(std::string)) {
+        std::string leftValue = std::any_cast<std::string>(left);
+        std::string rightValue = std::any_cast<std::string>(right);
+
+        if (ctx->EQUAL()) return leftValue == rightValue;
+        if (ctx->NOT_EQUAL()) return leftValue != rightValue;
+    }
+
+    if (left.type() == typeid(bool) && right.type() == typeid(bool)) {
+        bool leftValue = std::any_cast<bool>(left);
+        bool rightValue = std::any_cast<bool>(right);
+
+        if (ctx->EQUAL()) return leftValue == rightValue;
+        if (ctx->NOT_EQUAL()) return leftValue != rightValue;
+    }
+
+    throw std::runtime_error("Invalid comparison between values");
+}
+
 antlrcpp::Any BlagoInterpreter::visitLogicalAnd(BlagoParser::LogicalAndContext* ctx) {
     if (ctx->logicalAnd() == nullptr) {
-        return visit(ctx->arithmeticExpression());
+        return visit(ctx->comparisonExpression());
     }
 
     auto left = visit(ctx->logicalAnd());
@@ -137,7 +186,7 @@ antlrcpp::Any BlagoInterpreter::visitLogicalAnd(BlagoParser::LogicalAndContext* 
         return false;
     }
 
-    auto right = visit(ctx->arithmeticExpression());
+    auto right = visit(ctx->comparisonExpression());
     return std::any_cast<bool>(right);
 }
 

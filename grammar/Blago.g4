@@ -21,9 +21,14 @@ logicalOr
     | logicalAnd
     ;
 
-logicalAnd
-    : logicalAnd AND arithmeticExpression
+comparisonExpression
+    : arithmeticExpression (EQUAL | NOT_EQUAL | LESS | LESS_EQUAL | GREATER | GREATER_EQUAL) arithmeticExpression
     | arithmeticExpression
+    ;
+
+logicalAnd
+    : logicalAnd AND comparisonExpression
+    | comparisonExpression
     ;
 
 arithmeticExpression
@@ -86,6 +91,30 @@ OR
     ;
 NOT
     : '!'
+    ;
+
+GREATER_EQUAL
+    : '>='
+    ;
+
+LESS_EQUAL
+    : '<='
+    ;
+
+EQUAL
+    : '=='
+    ;
+
+NOT_EQUAL
+    : '!='
+    ;
+
+GREATER
+    : '>'
+    ;
+
+LESS
+    : '<'
     ;
 
 FLOAT_LITERAL
