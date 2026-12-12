@@ -12,6 +12,11 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
         return std::stof(ctx->FLOAT_LITERAL()->getText());
     }
 
+    if (ctx->BOOLEAN_LITERAL()) {
+        std::string value = ctx->BOOLEAN_LITERAL()->getText();
+        return value == "true";
+    }
+
     if (ctx->STRING_LITERAL()) {
         std::string value = ctx->STRING_LITERAL()->getText();
         return value.substr(1, value.length() - 2);
@@ -81,14 +86,18 @@ antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* 
 
         std::string leftText = left.type() == typeid(std::string)
             ? std::any_cast<std::string>(left)
-            : left.type() == typeid(float)
-                ? std::to_string(std::any_cast<float>(left))
-                : std::to_string(std::any_cast<int>(left));
+            : left.type() == typeid(bool)
+                ? (std::any_cast<bool>(left) ? "true" : "false")
+                : left.type() == typeid(float)
+                    ? std::to_string(std::any_cast<float>(left))
+                    : std::to_string(std::any_cast<int>(left));
         std::string rightText = right.type() == typeid(std::string)
             ? std::any_cast<std::string>(right)
-            : right.type() == typeid(float)
-                ? std::to_string(std::any_cast<float>(right))
-                : std::to_string(std::any_cast<int>(right));
+            : right.type() == typeid(bool)
+                ? (std::any_cast<bool>(right) ? "true" : "false")
+                : right.type() == typeid(float)
+                    ? std::to_string(std::any_cast<float>(right))
+                    : std::to_string(std::any_cast<int>(right));
 
             return leftText + rightText;
         }
@@ -118,6 +127,8 @@ antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementC
         std::cout << std::any_cast<int>(result) << '\n';
     } else if (result.type() == typeid(float)) {
         std::cout << std::any_cast<float>(result) << '\n';
+    } else if (result.type() == typeid(bool)) {
+        std::cout << (std::any_cast<bool>(result) ? "true" : "false") << '\n';
     } else if (result.type() == typeid(std::string)) {
         std::cout << std::any_cast<std::string>(result) << '\n';
     }

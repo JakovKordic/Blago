@@ -26,6 +26,7 @@ factor
     : FLOAT_LITERAL
     | INTEGER_LITERAL
     | STRING_LITERAL
+    | BOOLEAN_LITERAL
     | LPAREN expression RPAREN
     ;
 
@@ -67,6 +68,11 @@ FLOAT_LITERAL
 
 INTEGER_LITERAL
     : [0-9]+
+    ;
+
+BOOLEAN_LITERAL
+    : 'true'
+    | 'false'
     ;
 
 STRING_LITERAL
