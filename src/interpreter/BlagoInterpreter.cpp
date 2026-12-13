@@ -186,9 +186,16 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
         } 
 
         if (ctx->MODULO()) {
+            if( rightValue == 0) {
+                throw std::runtime_error("Division by zero in modulo operation");
+            }
             return leftValue % rightValue;
         }
-
+        if(ctx->DIVIDE()) {
+            if( rightValue == 0) {
+                throw std::runtime_error("Division by zero in division operation");
+            }
+        }
         return leftValue / rightValue;
     }
 
@@ -206,7 +213,11 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
     if (ctx->MULTIPLY()) {
         return leftValue * rightValue;
     }
-
+    if(ctx->DIVIDE()) {
+        if( rightValue == 0.0f) {
+            throw std::runtime_error("Division by zero in division operation");
+        }
+    }
     return leftValue / rightValue;
 }
 
