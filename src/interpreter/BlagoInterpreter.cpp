@@ -1,5 +1,6 @@
 #include "BlagoInterpreter.h"
 #include <stdexcept>
+#include <exception>
 #include <any>
 #include <string>
 #include <iostream>
@@ -24,7 +25,9 @@ antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDe
     std::string name = ctx->IDENTIFIER()->getText();
     std::string type = ctx->type()->getText();
 
-    if (variables.find(name) != variables.end()) {
+    auto& currentScope = scopes.back();
+
+    if (currentScope.find(name) != currentScope.end()) {
         throw std::runtime_error("Variable '" + name + "' is already declared");
     }
 
@@ -42,7 +45,7 @@ antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDe
         throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
     }
 
-    variables[name] = {type, value};
+    currentScope[name] = {type, value};
 
     return nullptr;
 }
@@ -50,27 +53,33 @@ antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDe
 antlrcpp::Any BlagoInterpreter::visitAssignment(BlagoParser::AssignmentContext* ctx) {
     std::string name = ctx->IDENTIFIER()->getText();
 
-    auto it = variables.find(name);
+    auto it = scopes.rbegin();
 
-    if (it == variables.end()) {
+    while (it != scopes.rend() && it->find(name) == it->end()) {
+        ++it;
+    }
+
+    if (it == scopes.rend()) {
         throw std::runtime_error("Variable '" + name + "' is not declared");
     }
+
+    auto variable = it->find(name);
 
     auto result = visit(ctx->expression());
     Value value = toValue(result);
 
     bool validType =
-        (it->second.type == "int" && std::holds_alternative<int>(value)) ||
-        (it->second.type == "float" && std::holds_alternative<float>(value)) ||
-        (it->second.type == "bool" && std::holds_alternative<bool>(value)) ||
-        (it->second.type == "char" && std::holds_alternative<char>(value)) ||
-        (it->second.type == "string" && std::holds_alternative<std::string>(value));
+        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
+        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
+        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
+        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
+        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
 
     if (!validType) {
         throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
     }
 
-    it->second.value = value;
+    variable->second.value = value;
 
     return nullptr;
 }
@@ -78,13 +87,17 @@ antlrcpp::Any BlagoInterpreter::visitAssignment(BlagoParser::AssignmentContext* 
 antlrcpp::Any BlagoInterpreter::visitVariable(BlagoParser::VariableContext* ctx) {
     std::string name = ctx->IDENTIFIER()->getText();
 
-    auto it = variables.find(name);
+    auto it = scopes.rbegin();
 
-    if (it == variables.end()) {
+    while (it != scopes.rend() && it->find(name) == it->end()) {
+        ++it;
+    }
+
+    if (it == scopes.rend()) {
         throw std::runtime_error("Variable '" + name + "' is not declared");
     }
 
-    return toAny(it->second.value);
+    return toAny(it->find(name)->second.value);
 }
 
 antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
@@ -333,6 +346,34 @@ antlrcpp::Any BlagoInterpreter::visitPrintStatement(BlagoParser::PrintStatementC
     return nullptr;
 }
 
+void BlagoInterpreter::enterScope() {
+    scopes.emplace_back();
+}
+
+void BlagoInterpreter::exitScope() {
+    if (scopes.size() <= 1) {
+        throw std::runtime_error("Cannot exit global scope");
+    }
+
+    scopes.pop_back();
+}
+
+antlrcpp::Any executeBlock(
+    BlagoInterpreter* interpreter,
+    BlagoParser::BlockContext* block
+) {
+    interpreter->enterScope();
+
+    try {
+        auto result = interpreter->visit(block);
+        interpreter->exitScope();
+        return result;
+    } catch (...) {
+        interpreter->exitScope();
+        throw;
+    }
+}
+
 antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext* ctx) {
     for (size_t i = 0; i < ctx->expression().size(); i++) {
         auto condition = visit(ctx->expression(i));
@@ -342,11 +383,11 @@ antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext
         }
 
         if (std::any_cast<bool>(condition)) {
-            return visit(ctx->block(i));
+            return executeBlock(this, ctx->block(i));
         }
     }
     if (ctx->block().size() > ctx->expression().size()) {
-        return visit(ctx->block(ctx->block().size() - 1));
+        return executeBlock(this, ctx->block(ctx->block().size() - 1));
     }
 
     return nullptr;

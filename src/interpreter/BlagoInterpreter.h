@@ -2,12 +2,15 @@
 
 #include <string>
 #include <unordered_map>
+#include <vector>
 #include "Variable.h"
 #include "BlagoBaseVisitor.h"
 
 class BlagoInterpreter : public BlagoBaseVisitor {
 private:
-    std::unordered_map<std::string, Variable> variables;
+    std::vector<std::unordered_map<std::string, Variable>> scopes{
+        std::unordered_map<std::string, Variable>{}
+    };
 public:
     antlrcpp::Any visitFactor(BlagoParser::FactorContext* ctx) override;
     antlrcpp::Any visitTerm(BlagoParser::TermContext* ctx) override;
@@ -21,4 +24,6 @@ public:
     antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
     antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
     antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;
+    void enterScope();
+    void exitScope();
 };
