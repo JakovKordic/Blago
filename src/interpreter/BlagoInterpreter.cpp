@@ -184,6 +184,11 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
         if (ctx->MULTIPLY()) {
             return leftValue * rightValue;
         } 
+
+        if (ctx->MODULO()) {
+            return leftValue % rightValue;
+        }
+
         return leftValue / rightValue;
     }
 
@@ -194,6 +199,10 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
         ? std::any_cast<int>(right)
         : std::any_cast<float>(right);
     
+    if (ctx->MODULO()) {
+        throw std::runtime_error("Modulo operator requires integer operands");
+    }
+
     if (ctx->MULTIPLY()) {
         return leftValue * rightValue;
     }

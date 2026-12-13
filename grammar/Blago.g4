@@ -64,7 +64,7 @@ arithmeticExpression
     ;
 
 term
-    : term (MULTIPLY | DIVIDE) factor
+    : term (MULTIPLY | DIVIDE | MODULO) factor
     | factor
     ;
 
@@ -115,6 +115,10 @@ DIVIDE
     : '/'
     ;
 
+MODULO
+    : '%'
+    ;
+    
 AND
     : '&&'
     ;
