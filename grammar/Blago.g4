@@ -69,7 +69,7 @@ term
     ;
 
 factor
-    : NOT factor
+    : (PLUS | MINUS | NOT) factor
     | FLOAT_LITERAL
     | INTEGER_LITERAL
     | STRING_LITERAL

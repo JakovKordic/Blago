@@ -106,6 +106,22 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
         return !std::any_cast<bool>(value);
     }
 
+    if (ctx->PLUS() || ctx->MINUS()) {
+        auto value = visit(ctx->factor());
+
+        if (value.type() == typeid(int)) {
+            int number = std::any_cast<int>(value);
+            return ctx->MINUS() ? -number : number;
+        }
+
+        if (value.type() == typeid(float)) {
+            float number = std::any_cast<float>(value);
+            return ctx->MINUS() ? -number : number;
+        }
+
+        throw std::runtime_error("Unary operators require a numeric value");
+    }
+
     if (ctx->INTEGER_LITERAL()) {
         return std::stoi(ctx->INTEGER_LITERAL()->getText());
     } 
