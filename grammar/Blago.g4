@@ -10,6 +10,20 @@ statement
     | variableDeclaration
     | assignment
     | whileStatement
+    | forStatement
+    ;
+
+forStatement
+    : FOR LPAREN forInitializer? SEMICOLON expression? SEMICOLON forUpdate? RPAREN block
+    ;
+
+forInitializer
+    : type IDENTIFIER ASSIGN expression
+    | IDENTIFIER ASSIGN expression
+    ;
+
+forUpdate
+    : IDENTIFIER ASSIGN expression
     ;
 
 whileStatement
@@ -169,6 +183,10 @@ ELSE
 
 WHILE
     : 'while'
+    ;
+
+FOR
+    : 'for'
     ;
 
 LBRACE
