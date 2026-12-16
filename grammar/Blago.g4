@@ -31,7 +31,7 @@ whileStatement
     ;
 
 variableDeclaration
-    : type IDENTIFIER ASSIGN expression SEMICOLON
+    : type IDENTIFIER (ASSIGN expression)? SEMICOLON
     ;
 
 assignment

@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <optional>
 #include "Variable.h"
 #include "BlagoBaseVisitor.h"
 
@@ -26,7 +27,7 @@ public:
     antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
     antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
     antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;
-    void declareVariable(const std::string& name, const std::string& type, const antlrcpp::Any& value);
+    void declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& value);
     void assignVariable(const std::string& name, const antlrcpp::Any& result);
     void enterScope();
     void exitScope();

@@ -23,24 +23,34 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
-void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const antlrcpp::Any& result){
+void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
     auto& currentScope = scopes.back();
 
     if (currentScope.find(name) != currentScope.end()){
         throw std::runtime_error("Variable '" + name + "' is already declared");
     }
+    Value value;
+    if (result.has_value()) {
+        value = toValue(*result);
 
-    Value value = toValue(result);
+        bool validType =
+            (type == "int" && std::holds_alternative<int>(value)) ||
+            (type == "float" && std::holds_alternative<float>(value)) ||
+            (type == "bool" && std::holds_alternative<bool>(value)) ||
+            (type == "char" && std::holds_alternative<char>(value)) ||
+            (type == "string" && std::holds_alternative<std::string>(value));
 
-    bool validType =
-        (type == "int" && std::holds_alternative<int>(value)) ||
-        (type == "float" && std::holds_alternative<float>(value)) ||
-        (type == "bool" && std::holds_alternative<bool>(value)) ||
-        (type == "char" && std::holds_alternative<char>(value)) ||
-        (type == "string" && std::holds_alternative<std::string>(value));
-
-    if (!validType) {
-        throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
+        if (!validType) {
+            throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
+        }
+    } else {
+        value =
+            type == "int" ? Value{0} :
+            type == "float" ? Value{0.0f} :
+            type == "bool" ? Value{false} :
+            type == "char" ? Value{'\0'} :
+            type == "string" ? Value{std::string{}} :
+            throw std::runtime_error("Unknown type '" + type + "'");
     }
 
     currentScope[name] = {type, value};
@@ -77,28 +87,12 @@ void BlagoInterpreter::assignVariable(const std::string& name, const antlrcpp::A
 antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) {
     std::string name = ctx->IDENTIFIER()->getText();
     std::string type = ctx->type()->getText();
+    
+    auto result = ctx->expression()
+        ? std::optional<antlrcpp::Any>{visit(ctx->expression())}
+        : std::nullopt;
 
-    auto& currentScope = scopes.back();
-
-    if (currentScope.find(name) != currentScope.end()) {
-        throw std::runtime_error("Variable '" + name + "' is already declared");
-    }
-
-    auto result = visit(ctx->expression());
-    Value value = toValue(result);
-
-    bool validType =
-        (type == "int" && std::holds_alternative<int>(value)) ||
-        (type == "float" && std::holds_alternative<float>(value)) ||
-        (type == "bool" && std::holds_alternative<bool>(value)) ||
-        (type == "char" && std::holds_alternative<char>(value)) ||
-        (type == "string" && std::holds_alternative<std::string>(value));
-
-    if (!validType) {
-        throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
-    }
-
-    currentScope[name] = {type, value};
+    declareVariable(name, type, result);
 
     return nullptr;
 }
