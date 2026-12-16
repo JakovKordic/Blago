@@ -21,6 +21,7 @@ public:
     antlrcpp::Any visitPrintStatement(BlagoParser::PrintStatementContext* ctx) override;
     antlrcpp::Any visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) override;
     antlrcpp::Any visitIfStatement(BlagoParser::IfStatementContext* ctx) override;
+    antlrcpp::Any visitWhileStatement(BlagoParser::WhileStatementContext* ctx) override;
     antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
     antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
     antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;

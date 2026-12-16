@@ -446,6 +446,24 @@ antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext
     return nullptr;
 }
 
+antlrcpp::Any BlagoInterpreter::visitWhileStatement(BlagoParser::WhileStatementContext* ctx) {
+    while (true) {
+        auto condition = visit(ctx->expression());
+
+        if (condition.type() != typeid(bool)) {
+            throw std::runtime_error("While condition must be a boolean value");
+        }
+
+        if (!std::any_cast<bool>(condition)) {
+            break;
+        }
+
+        executeBlock(this, ctx->block());
+    }
+
+    return nullptr;
+}
+
 antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {
     return visit(ctx->logicalOr());
 }

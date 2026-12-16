@@ -9,6 +9,11 @@ statement
     | ifStatement
     | variableDeclaration
     | assignment
+    | whileStatement
+    ;
+
+whileStatement
+    : WHILE LPAREN expression RPAREN block
     ;
 
 variableDeclaration
@@ -160,6 +165,10 @@ IF
 
 ELSE
     : 'else'
+    ;
+
+WHILE
+    : 'while'
     ;
 
 LBRACE
