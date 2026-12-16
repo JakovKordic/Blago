@@ -4,6 +4,8 @@
 #include <any>
 #include <string>
 #include <iostream>
+#include <limits>
+
 
 Value toValue(const antlrcpp::Any& value) {
     if (value.type() == typeid(int)) return std::any_cast<int>(value);
@@ -106,6 +108,15 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
         return !std::any_cast<bool>(value);
     }
 
+    if (ctx->MINUS() && ctx->factor()->INTEGER_LITERAL()) {
+        const std::string literal = ctx->factor()->INTEGER_LITERAL()->getText();
+        const long long value = std::stoll(literal);
+
+        if (value == static_cast<long long>(std::numeric_limits<int>::max()) + 1) {
+            return std::numeric_limits<int>::min();
+        }
+    }
+
     if (ctx->PLUS() || ctx->MINUS()) {
         auto value = visit(ctx->factor());
 
@@ -186,14 +197,20 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
         } 
 
         if (ctx->MODULO()) {
-            if( rightValue == 0) {
+            if(rightValue == 0) {
                 throw std::runtime_error("Division by zero in modulo operation");
+            }
+            if(leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
+                throw std::runtime_error("Integer overflow in modulo operation");
             }
             return leftValue % rightValue;
         }
         if(ctx->DIVIDE()) {
-            if( rightValue == 0) {
+            if(rightValue == 0) {
                 throw std::runtime_error("Division by zero in division operation");
+            }
+            if (leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
+                throw std::runtime_error("Integer overflow in division operation");
             }
         }
         return leftValue / rightValue;
