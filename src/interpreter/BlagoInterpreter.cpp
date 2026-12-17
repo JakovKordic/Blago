@@ -23,31 +23,76 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
-antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) {
-    std::string name = ctx->IDENTIFIER()->getText();
-    std::string type = ctx->type()->getText();
-
+void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
     auto& currentScope = scopes.back();
 
-    if (currentScope.find(name) != currentScope.end()) {
+    if (currentScope.find(name) != currentScope.end()){
         throw std::runtime_error("Variable '" + name + "' is already declared");
     }
+    Value value;
+    if (result.has_value()) {
+        value = toValue(*result);
 
-    auto result = visit(ctx->expression());
-    Value value = toValue(result);
+        bool validType =
+            (type == "int" && std::holds_alternative<int>(value)) ||
+            (type == "float" && std::holds_alternative<float>(value)) ||
+            (type == "bool" && std::holds_alternative<bool>(value)) ||
+            (type == "char" && std::holds_alternative<char>(value)) ||
+            (type == "string" && std::holds_alternative<std::string>(value));
 
-    bool validType =
-        (type == "int" && std::holds_alternative<int>(value)) ||
-        (type == "float" && std::holds_alternative<float>(value)) ||
-        (type == "bool" && std::holds_alternative<bool>(value)) ||
-        (type == "char" && std::holds_alternative<char>(value)) ||
-        (type == "string" && std::holds_alternative<std::string>(value));
-
-    if (!validType) {
-        throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
+        if (!validType) {
+            throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
+        }
+    } else {
+        value =
+            type == "int" ? Value{0} :
+            type == "float" ? Value{0.0f} :
+            type == "bool" ? Value{false} :
+            type == "char" ? Value{'\0'} :
+            type == "string" ? Value{std::string{}} :
+            throw std::runtime_error("Unknown type '" + type + "'");
     }
 
     currentScope[name] = {type, value};
+}
+
+void BlagoInterpreter::assignVariable(const std::string& name, const antlrcpp::Any& result){
+    auto it = scopes.rbegin();
+
+    while (it != scopes.rend() && it->find(name) == it->end()){
+        ++it;
+    }
+
+    if (it == scopes.rend()){
+        throw std::runtime_error("Variable '" + name + "' is not declared");
+    }
+
+    auto variable = it->find(name);
+    Value value = toValue(result);
+
+    bool validType =
+        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
+        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
+        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
+        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
+        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
+    
+    if (!validType){
+        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
+    }
+
+    variable->second.value = value;
+}
+
+antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) {
+    std::string name = ctx->IDENTIFIER()->getText();
+    std::string type = ctx->type()->getText();
+    
+    auto result = ctx->expression()
+        ? std::optional<antlrcpp::Any>{visit(ctx->expression())}
+        : std::nullopt;
+
+    declareVariable(name, type, result);
 
     return nullptr;
 }
@@ -444,6 +489,92 @@ antlrcpp::Any BlagoInterpreter::visitIfStatement(BlagoParser::IfStatementContext
     }
 
     return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitWhileStatement(BlagoParser::WhileStatementContext* ctx) {
+    while (true) {
+        auto condition = visit(ctx->expression());
+
+        if (condition.type() != typeid(bool)) {
+            throw std::runtime_error("While condition must be a boolean value");
+        }
+
+        if (!std::any_cast<bool>(condition)) {
+            break;
+        }
+
+        try {
+            executeBlock(this, ctx->block());
+        } catch (const BreakException&) {
+            break;
+        } catch (const ContinueException&) {
+            continue;
+        }
+    }
+
+    return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitForStatement(BlagoParser::ForStatementContext* ctx) {
+    enterScope();
+
+    try {
+        if (ctx->forInitializer()) {
+            if (ctx->forInitializer()->type()) {
+                auto type = ctx->forInitializer()->type()->getText();
+                auto name = ctx->forInitializer()->IDENTIFIER()->getText();
+                auto value = visit(ctx->forInitializer()->expression());
+
+                declareVariable(name, type, value);
+            } else {
+                auto name = ctx->forInitializer()->IDENTIFIER()->getText();
+                auto value = visit(ctx->forInitializer()->expression());
+
+                assignVariable(name, value);
+            }
+        }
+
+        while (true) {
+            if (ctx->expression()) {
+                auto condition = visit(ctx->expression());
+
+                if (condition.type() != typeid(bool)) {
+                    throw std::runtime_error("For condition must be a boolean value");
+                }
+
+                if (!std::any_cast<bool>(condition)) {
+                    break;
+                }
+            }
+
+            try {
+                executeBlock(this, ctx->block());
+            } catch (const BreakException&) {
+                break;
+            } catch (const ContinueException&) {}
+
+            if (ctx->forUpdate()) {
+                auto name = ctx->forUpdate()->IDENTIFIER()->getText();
+                auto value = visit(ctx->forUpdate()->expression());
+
+                assignVariable(name, value);
+            }
+        }
+    } catch (...) {
+        exitScope();
+        throw;
+    }
+
+    exitScope();
+    return nullptr;
+}
+
+antlrcpp::Any BlagoInterpreter::visitBreakStatement(BlagoParser::BreakStatementContext* ctx){
+    throw BreakException{};
+}
+
+antlrcpp::Any BlagoInterpreter::visitContinueStatement(BlagoParser::ContinueStatementContext* ctx){
+    throw ContinueException{};
 }
 
 antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {

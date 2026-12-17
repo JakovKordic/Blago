@@ -9,10 +9,31 @@ statement
     | ifStatement
     | variableDeclaration
     | assignment
+    | whileStatement
+    | forStatement
+    | breakStatement
+    | continueStatement
+    ;
+
+forStatement
+    : FOR LPAREN forInitializer? SEMICOLON expression? SEMICOLON forUpdate? RPAREN block
+    ;
+
+forInitializer
+    : type IDENTIFIER ASSIGN expression
+    | IDENTIFIER ASSIGN expression
+    ;
+
+forUpdate
+    : IDENTIFIER ASSIGN expression
+    ;
+
+whileStatement
+    : WHILE LPAREN expression RPAREN block
     ;
 
 variableDeclaration
-    : type IDENTIFIER ASSIGN expression SEMICOLON
+    : type IDENTIFIER (ASSIGN expression)? SEMICOLON
     ;
 
 assignment
@@ -37,6 +58,14 @@ ifStatement
 
 block
     : LBRACE statement* RBRACE
+    ;
+
+breakStatement
+    : BREAK SEMICOLON
+    ;
+
+continueStatement
+    : CONTINUE SEMICOLON
     ;
 
 expression
@@ -162,12 +191,28 @@ ELSE
     : 'else'
     ;
 
+WHILE
+    : 'while'
+    ;
+
+FOR
+    : 'for'
+    ;
+
 LBRACE
     : '{'
     ;
 
 RBRACE
     : '}'
+    ;
+
+BREAK
+    : 'break'
+    ;
+
+CONTINUE
+    : 'continue'
     ;
 
 INT
