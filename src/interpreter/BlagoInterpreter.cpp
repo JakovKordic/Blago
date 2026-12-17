@@ -507,6 +507,8 @@ antlrcpp::Any BlagoInterpreter::visitWhileStatement(BlagoParser::WhileStatementC
             executeBlock(this, ctx->block());
         } catch (const BreakException&) {
             break;
+        } catch (const ContinueException&) {
+            continue;
         }
     }
 
@@ -549,7 +551,7 @@ antlrcpp::Any BlagoInterpreter::visitForStatement(BlagoParser::ForStatementConte
                 executeBlock(this, ctx->block());
             } catch (const BreakException&) {
                 break;
-            }
+            } catch (const ContinueException&) {}
 
             if (ctx->forUpdate()) {
                 auto name = ctx->forUpdate()->IDENTIFIER()->getText();
@@ -569,6 +571,10 @@ antlrcpp::Any BlagoInterpreter::visitForStatement(BlagoParser::ForStatementConte
 
 antlrcpp::Any BlagoInterpreter::visitBreakStatement(BlagoParser::BreakStatementContext* ctx){
     throw BreakException{};
+}
+
+antlrcpp::Any BlagoInterpreter::visitContinueStatement(BlagoParser::ContinueStatementContext* ctx){
+    throw ContinueException{};
 }
 
 antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* ctx) {

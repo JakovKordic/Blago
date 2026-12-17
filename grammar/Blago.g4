@@ -12,6 +12,7 @@ statement
     | whileStatement
     | forStatement
     | breakStatement
+    | continueStatement
     ;
 
 forStatement
@@ -61,6 +62,10 @@ block
 
 breakStatement
     : BREAK SEMICOLON
+    ;
+
+continueStatement
+    : CONTINUE SEMICOLON
     ;
 
 expression
@@ -204,6 +209,10 @@ RBRACE
 
 BREAK
     : 'break'
+    ;
+
+CONTINUE
+    : 'continue'
     ;
 
 INT

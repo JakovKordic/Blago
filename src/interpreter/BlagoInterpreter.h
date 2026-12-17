@@ -25,6 +25,7 @@ public:
     antlrcpp::Any visitWhileStatement(BlagoParser::WhileStatementContext* ctx) override;
     antlrcpp::Any visitForStatement(BlagoParser::ForStatementContext* ctx) override;
     antlrcpp::Any visitBreakStatement(BlagoParser::BreakStatementContext* ctx) override;
+    antlrcpp::Any visitContinueStatement(BlagoParser::ContinueStatementContext* ctx) override;
     antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
     antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
     antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;
@@ -35,3 +36,4 @@ public:
 };
 
 class BreakException {};
+class ContinueException {};
