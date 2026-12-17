@@ -11,6 +11,7 @@ statement
     | assignment
     | whileStatement
     | forStatement
+    | breakStatement
     ;
 
 forStatement
@@ -56,6 +57,10 @@ ifStatement
 
 block
     : LBRACE statement* RBRACE
+    ;
+
+breakStatement
+    : BREAK SEMICOLON
     ;
 
 expression
@@ -195,6 +200,10 @@ LBRACE
 
 RBRACE
     : '}'
+    ;
+
+BREAK
+    : 'break'
     ;
 
 INT
