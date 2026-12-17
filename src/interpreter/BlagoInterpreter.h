@@ -5,10 +5,12 @@
 #include <vector>
 #include <optional>
 #include "Variable.h"
+#include "Function.h"
 #include "BlagoBaseVisitor.h"
 
 class BlagoInterpreter : public BlagoBaseVisitor {
 private:
+    std::unordered_map<std::string,std::vector<Function>> functions;
     std::vector<std::unordered_map<std::string, Variable>> scopes{
         std::unordered_map<std::string, Variable>{}
     };
@@ -29,6 +31,8 @@ public:
     antlrcpp::Any visitVariableDeclaration(BlagoParser::VariableDeclarationContext* ctx) override;
     antlrcpp::Any visitAssignment(BlagoParser::AssignmentContext* ctx) override;
     antlrcpp::Any visitVariable(BlagoParser::VariableContext* ctx) override;
+    antlrcpp::Any visitProgram(BlagoParser::ProgramContext* ctx) override;
+    void loadFunctions(BlagoParser::ProgramContext* ctx);
     void declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& value);
     void assignVariable(const std::string& name, const antlrcpp::Any& result);
     void enterScope();

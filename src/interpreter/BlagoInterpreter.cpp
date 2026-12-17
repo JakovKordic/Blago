@@ -6,6 +6,39 @@
 #include <iostream>
 #include <limits>
 
+void BlagoInterpreter::loadFunctions(BlagoParser::ProgramContext* ctx) {
+    for (auto function : ctx->functionDeclaration()) {
+        Function newFunction;
+
+        newFunction.returnType = function->returnType()
+            ? function->returnType()->getText()
+            : "void";
+
+        newFunction.name = function->IDENTIFIER()->getText();
+        newFunction.body = function->block();
+
+        if (function->parameterList()) {
+            for (auto parameter : function->parameterList()->parameter()) {
+                newFunction.parameters.push_back({
+                    parameter->type()->getText(),
+                    parameter->IDENTIFIER()->getText()
+                });
+            }
+        }
+
+        functions[newFunction.name].push_back(newFunction);
+    }
+}
+
+antlrcpp::Any BlagoInterpreter::visitProgram(BlagoParser::ProgramContext* ctx) {
+    loadFunctions(ctx);
+
+    for (auto statement : ctx->statement()) {
+        visit(statement);
+    }
+
+    return nullptr;
+}
 
 Value toValue(const antlrcpp::Any& value) {
     if (value.type() == typeid(int)) return std::any_cast<int>(value);

@@ -18,6 +18,7 @@ add_executable(blago
     generated/BlagoParser.cpp
     generated/BlagoBaseVisitor.cpp
     generated/BlagoVisitor.cpp
+    src/interpreter/Function.h
 )
 
 target_link_libraries(blago PRIVATE antlr4_shared)
