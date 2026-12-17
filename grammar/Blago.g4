@@ -26,6 +26,11 @@ statement
     | breakStatement
     | continueStatement
     | returnStatement
+    | functionCallStatement
+    ;
+
+functionCallStatement
+    : functionCall SEMICOLON
     ;
 
 returnStatement

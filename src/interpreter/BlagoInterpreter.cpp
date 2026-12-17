@@ -56,6 +56,16 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
+std::string BlagoInterpreter::getValueType(const Value& value) {
+    if (std::holds_alternative<int>(value)) return "int";
+    if (std::holds_alternative<float>(value)) return "float";
+    if (std::holds_alternative<bool>(value)) return "bool";
+    if (std::holds_alternative<char>(value)) return "char";
+    if (std::holds_alternative<std::string>(value)) return "string";
+
+    throw std::runtime_error("Unsupported value type");
+}
+
 void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
     auto& currentScope = scopes.back();
 
@@ -180,6 +190,100 @@ antlrcpp::Any BlagoInterpreter::visitVariable(BlagoParser::VariableContext* ctx)
     return toAny(it->find(name)->second.value);
 }
 
+antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallContext* ctx) {
+    std::string name = ctx->IDENTIFIER()->getText();
+
+    auto it = functions.find(name);
+
+    if (it == functions.end()) {
+        throw std::runtime_error("Function '" + name + "' is not defined");
+    }
+    
+    std::vector<antlrcpp::Any> arguments;
+
+    if (ctx->argumentList()) {
+        for (auto argument : ctx->argumentList()->expression()) {
+            arguments.push_back(visit(argument));
+        }
+    }
+
+    Function* selectedFunction = nullptr;
+
+    bool matches;
+
+    for (auto& function : it->second) {
+        if (function.parameters.size() != arguments.size()){
+            continue;
+        }
+        matches = true;
+
+        for (size_t i = 0; i < arguments.size(); i++) {
+            if (function.parameters[i].type != getValueType(toValue(arguments[i]))) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) {
+            selectedFunction = &function;
+            break;
+        }    
+    }
+    if (!selectedFunction) {
+        throw std::runtime_error("No matching overload for function '" + name + "'");
+    }
+
+    enterScope();
+
+    for (size_t i = 0; i < arguments.size(); i++) {
+        declareVariable(
+            selectedFunction->parameters[i].name,
+            selectedFunction->parameters[i].type,
+            arguments[i]
+        );
+    }
+
+    antlrcpp::Any result = nullptr;
+
+    bool returnedValue = false;
+
+    try {
+        visit(selectedFunction->body);
+    } catch (const ReturnException& returnException) {
+        if (selectedFunction->returnType == "void" && returnException.value.has_value()) {
+            exitScope();
+            throw std::runtime_error("Void function '" + name + "' cannot return a value");
+        }
+
+        if (selectedFunction->returnType != "void" && !returnException.value.has_value()) {
+            exitScope();
+            throw std::runtime_error("Function '" + name + "' must return a value");
+        }
+
+        if (returnException.value.has_value()) {
+            if (getValueType(*returnException.value) != selectedFunction->returnType) {
+                exitScope();
+                throw std::runtime_error("Return type mismatch in function '" + name + "'");
+            }
+
+            result = toAny(*returnException.value);
+
+            returnedValue = true;
+        }
+    } catch (...) {
+        exitScope();
+        throw;
+    }
+   
+    if (selectedFunction->returnType != "void" && !returnedValue) {
+        exitScope();
+        throw std::runtime_error("Function '" + name + "' must return a value");
+    }
+
+    exitScope();
+
+    return result;
+}
+
 antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
     if (ctx->NOT()) {
         auto value = visit(ctx->factor());
@@ -253,6 +357,10 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
 
     if (ctx->variable()) {
         return visit(ctx->variable());
+    }
+
+    if (ctx->functionCall()) {
+        return visit(ctx->functionCall());
     }
 
     return visit(ctx->expression());
@@ -614,3 +722,10 @@ antlrcpp::Any BlagoInterpreter::visitExpression(BlagoParser::ExpressionContext* 
     return visit(ctx->logicalOr());
 }
 
+antlrcpp::Any BlagoInterpreter::visitReturnStatement(BlagoParser::ReturnStatementContext* ctx) {
+    if (ctx->expression()) {
+        throw ReturnException{toValue(visit(ctx->expression()))};
+    }
+
+    throw ReturnException{std::nullopt};
+}
