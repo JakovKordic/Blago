@@ -1,0 +1,8 @@
+print("");
+print(" ");
+print("BLAGO");
+print("BL" + "AGO");
+print("" + "BLAGO");
+print("BLAGO" + "");
+print("A" + " " + "B");
+print("123" + "456");

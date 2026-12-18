@@ -1,0 +1,54 @@
+int factorial(int n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+int fibonacci(int n) {
+    if (n < 2) {
+        return n;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+int power(int base, int exponent) {
+    if (exponent == 0) {
+        return 1;
+    }
+    return base * power(base, exponent - 1);
+}
+
+int sumDigits(int n) {
+    if (n < 10) {
+        return n;
+    }
+    return n % 10 + sumDigits(n / 10);
+}
+
+void countdown(int n) {
+    if (n == 0) {
+        print("done");
+        return;
+    }
+    print(n);
+    countdown(n - 1);
+}
+
+int gcd(int a, int b) {
+    if (b == 0) {
+        return a;
+    }
+    return gcd(b, a % b);
+}
+
+print(factorial(1));
+print(factorial(5));
+print(factorial(10));
+print(fibonacci(0));
+print(fibonacci(1));
+print(fibonacci(10));
+print(power(2, 10));
+print(sumDigits(12345));
+countdown(3);
+print(gcd(48, 18));

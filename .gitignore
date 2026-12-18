@@ -17,3 +17,6 @@ generated/
 
 # ANTLR internal files
 **/.antlr/
+
+## Examples
+examples/

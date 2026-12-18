@@ -1,0 +1,7 @@
+print("Hello, " + "BLAGO!");
+print("Number: " + 42);
+print("Float: " + 3.14);
+print("Boolean: " + true);
+print("Character: " + 'A');
+print("Result: " + (10 + 5));
+print("Combined: " + ("BL" + "AGO"));

@@ -1,0 +1,4 @@
+print("Hello, BLAGO!");
+print("");
+print("12345");
+print("Text with spaces");

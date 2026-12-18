@@ -1,0 +1,11 @@
+int number;
+float decimal;
+bool flag;
+char symbol;
+string text;
+print(number);
+print(decimal);
+print(flag);
+print(symbol == '\0');
+print(text);
+print(text == "");

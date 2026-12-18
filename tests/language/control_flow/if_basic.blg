@@ -1,0 +1,17 @@
+if (true) {
+    print("true branch");
+}
+if (false) {
+    print("never printed");
+}
+int x = 10;
+if (x > 5) {
+    print("x is greater than 5");
+}
+if (x < 5) {
+    print("never printed");
+}
+if (x == 10) {
+    print("x is 10");
+}
+print("end");

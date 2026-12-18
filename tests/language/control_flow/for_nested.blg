@@ -1,0 +1,17 @@
+for (int i = 1; i <= 3; i = i + 1) {
+    string line = "";
+    for (int j = 1; j <= 3; j = j + 1) {
+        if (j > 1) {
+            line = line + " ";
+        }
+        line = line + (i * j);
+    }
+    print(line);
+}
+int pairs = 0;
+for (int a = 0; a < 4; a = a + 1) {
+    for (int b = a + 1; b < 4; b = b + 1) {
+        pairs = pairs + 1;
+    }
+}
+print(pairs);

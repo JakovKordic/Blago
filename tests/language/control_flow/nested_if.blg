@@ -1,0 +1,30 @@
+int a = 5;
+int b = 10;
+if (a > 0) {
+    print("a positive");
+    if (b > a) {
+        print("b greater than a");
+        if (b == 10) {
+            print("b is 10");
+        }
+    } else {
+        print("never printed");
+    }
+}
+if (a > 100) {
+    print("never printed");
+} else {
+    if (b < 0) {
+        print("never printed");
+    } else if (b < 20) {
+        print("b less than 20");
+    } else {
+        print("never printed");
+    }
+}
+if (a == 5) {
+    if (b == 5) {
+        print("never printed");
+    }
+    print("after inner if");
+}

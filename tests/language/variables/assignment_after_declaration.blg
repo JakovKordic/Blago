@@ -1,0 +1,18 @@
+int number;
+float decimal;
+bool flag;
+char symbol;
+string text;
+number = 7;
+decimal = 2.5;
+flag = true;
+symbol = 'Z';
+text = "assigned";
+print(number);
+print(decimal);
+print(flag);
+print(symbol);
+print(text);
+int initialized = 1;
+initialized = 100;
+print(initialized);

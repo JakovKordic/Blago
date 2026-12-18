@@ -1,0 +1,25 @@
+if (true) {
+    int temp = 1;
+    print(temp);
+}
+int temp = 2;
+print(temp);
+if (true) {
+    string local = "first block";
+    print(local);
+}
+if (true) {
+    string local = "second block";
+    print(local);
+}
+int iteration = 0;
+while (iteration < 3) {
+    int square = iteration * iteration;
+    print(square);
+    iteration = iteration + 1;
+}
+for (int i = 0; i < 2; i = i + 1) {
+    print(i);
+}
+int i = 50;
+print(i);

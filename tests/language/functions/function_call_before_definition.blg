@@ -1,0 +1,19 @@
+print(later(5));
+announce();
+print(chain(2));
+
+int later(int x) {
+    return x + 100;
+}
+
+void announce() {
+    print("announced before definition");
+}
+
+int chain(int x) {
+    return helper(x) * 10;
+}
+
+int helper(int x) {
+    return x + 1;
+}

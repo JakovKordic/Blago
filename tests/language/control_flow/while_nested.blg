@@ -1,0 +1,22 @@
+int row = 1;
+while (row <= 3) {
+    int col = 1;
+    string line = "";
+    while (col <= row) {
+        line = line + col;
+        col = col + 1;
+    }
+    print(line);
+    row = row + 1;
+}
+int outer = 0;
+int total = 0;
+while (outer < 3) {
+    int inner = 0;
+    while (inner < 4) {
+        total = total + 1;
+        inner = inner + 1;
+    }
+    outer = outer + 1;
+}
+print(total);
