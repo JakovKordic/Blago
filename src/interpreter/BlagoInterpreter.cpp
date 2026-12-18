@@ -25,7 +25,31 @@ void BlagoInterpreter::loadFunctions(BlagoParser::ProgramContext* ctx) {
                 });
             }
         }
+        auto existingFunctions = functions.find(newFunction.name);
 
+        if (existingFunctions != functions.end()) {
+            for (const auto& existingFunction : existingFunctions->second) {
+                if (existingFunction.parameters.size() != newFunction.parameters.size()) {
+                    continue;
+                }
+
+                bool sameSignature = true;
+
+                for (size_t i = 0; i < newFunction.parameters.size(); i++) {
+                    if (existingFunction.parameters[i].type != newFunction.parameters[i].type) {
+                        sameSignature = false;
+                        break;
+                    }
+                }
+
+                if (sameSignature) {
+                    throw std::runtime_error(
+                        "Function '" + newFunction.name + "' is already defined with the same parameter types"
+                    );
+                }
+            }
+        }
+        
         functions[newFunction.name].push_back(newFunction);
     }
 }
