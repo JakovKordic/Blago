@@ -18,5 +18,5 @@ generated/
 # ANTLR internal files
 **/.antlr/
 
-## Testing examples
-*.blg
+## Examples
+examples/

@@ -1,0 +1,9 @@
+print('A');
+print('z');
+print('5');
+print(' ');
+print('\n');
+print('\t');
+print('\\');
+print('\'');
+print('\"');
