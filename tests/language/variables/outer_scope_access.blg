@@ -1,0 +1,32 @@
+int total = 10;
+string status = "start";
+if (total > 5) {
+    print(total);
+    print(status);
+    total = total + 5;
+    status = "inside if";
+}
+print(total);
+print(status);
+int counter = 0;
+while (counter < 3) {
+    counter = counter + 1;
+    total = total + counter;
+}
+print(counter);
+print(total);
+int sum = 0;
+for (int i = 1; i <= 4; i = i + 1) {
+    sum = sum + i;
+}
+print(sum);
+int outer = 1;
+if (true) {
+    if (true) {
+        if (true) {
+            outer = outer * 100;
+            print(outer);
+        }
+    }
+}
+print(outer);

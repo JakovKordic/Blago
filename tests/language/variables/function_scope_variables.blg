@@ -1,0 +1,30 @@
+int globalCounter = 0;
+string greeting = "Hello";
+
+void increment() {
+    globalCounter = globalCounter + 1;
+}
+
+string greet(string name) {
+    return greeting + ", " + name;
+}
+
+int shadow(int globalCounter) {
+    globalCounter = globalCounter * 10;
+    return globalCounter;
+}
+
+int compute(int n) {
+    int local = n * 2;
+    return local + 1;
+}
+
+increment();
+increment();
+print(globalCounter);
+print(greet("BLAGO"));
+print(shadow(7));
+print(globalCounter);
+print(compute(4));
+int local = 99;
+print(local);

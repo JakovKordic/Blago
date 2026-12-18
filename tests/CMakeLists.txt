@@ -23,6 +23,18 @@ set(EXPRESSION_TESTS
     expression_combinations
 )
 
+set(VARIABLE_TESTS
+    declaration_with_initializer
+    declaration_default_values
+    assignment_after_declaration
+    multiple_reassignments
+    variables_in_expressions
+    outer_scope_access
+    variable_shadowing
+    scope_lifetime
+    function_scope_variables
+)
+
 foreach(test_name IN LISTS LITERAL_TESTS)
     add_test(
         NAME ${test_name}
@@ -41,6 +53,17 @@ foreach(test_name IN LISTS EXPRESSION_TESTS)
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.expected
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
+    )
+endforeach()
+
+foreach(test_name IN LISTS VARIABLE_TESTS)
+    add_test(
+        NAME ${test_name}
+        COMMAND ${CMAKE_COMMAND}
+            -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
+            -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.blg
+            -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.expected
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()

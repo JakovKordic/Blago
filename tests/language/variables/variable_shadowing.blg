@@ -1,0 +1,27 @@
+int value = 1;
+print(value);
+if (true) {
+    int value = 2;
+    print(value);
+    value = 20;
+    print(value);
+    if (true) {
+        int value = 3;
+        print(value);
+    }
+    print(value);
+}
+print(value);
+string name = "outer";
+if (true) {
+    float name = 1.5;
+    print(name);
+}
+print(name);
+int x = 5;
+while (x > 0) {
+    int x = 100;
+    print(x);
+    break;
+}
+print(x);
