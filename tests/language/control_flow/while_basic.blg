@@ -1,0 +1,30 @@
+int i = 0;
+while (i < 5) {
+    print(i);
+    i = i + 1;
+}
+print(i);
+int never = 10;
+while (never < 5) {
+    print("never printed");
+    never = never + 1;
+}
+print(never);
+int countdown = 3;
+while (countdown > 0) {
+    print(countdown);
+    countdown = countdown - 1;
+}
+print("liftoff");
+int power = 1;
+while (power < 100) {
+    power = power * 2;
+}
+print(power);
+string stars = "";
+int n = 0;
+while (n < 4) {
+    stars = stars + "*";
+    n = n + 1;
+}
+print(stars);

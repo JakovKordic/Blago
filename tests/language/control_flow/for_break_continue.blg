@@ -1,0 +1,33 @@
+for (int i = 0; i < 10; i = i + 1) {
+    if (i == 3) {
+        break;
+    }
+    print(i);
+}
+for (int i = 0; i < 6; i = i + 1) {
+    if (i % 2 == 1) {
+        continue;
+    }
+    print(i);
+}
+int updates = 0;
+for (int i = 0; i < 5; i = i + 1) {
+    updates = updates + 1;
+    continue;
+}
+print(updates);
+int found = -1;
+for (int i = 10; i < 20; i = i + 1) {
+    if (i % 7 == 0) {
+        found = i;
+        break;
+    }
+}
+print(found);
+int last = 0;
+for (last = 0; last < 100; last = last + 1) {
+    if (last == 5) {
+        break;
+    }
+}
+print(last);

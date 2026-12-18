@@ -1,0 +1,24 @@
+int x = 3;
+if (x > 5) {
+    print("big");
+} else {
+    print("small");
+}
+if (x == 3) {
+    print("three");
+} else {
+    print("not three");
+}
+bool flag = false;
+if (flag) {
+    print("flag on");
+} else {
+    print("flag off");
+}
+string result = "";
+if (x % 2 == 0) {
+    result = "even";
+} else {
+    result = "odd";
+}
+print(result);

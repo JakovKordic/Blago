@@ -1,0 +1,23 @@
+int i = 100;
+for (i = 0; i < 3; i = i + 1) {
+    print(i);
+}
+print(i);
+int j = 5;
+for (; j < 8; j = j + 1) {
+    print(j);
+}
+print(j);
+for (int k = 0; k < 3;) {
+    print(k);
+    k = k + 1;
+}
+int m = 0;
+for (;;) {
+    if (m == 2) {
+        break;
+    }
+    print(m);
+    m = m + 1;
+}
+print("end");

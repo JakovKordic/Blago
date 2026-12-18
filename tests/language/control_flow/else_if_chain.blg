@@ -1,0 +1,49 @@
+int score = 75;
+if (score >= 90) {
+    print("A");
+} else if (score >= 80) {
+    print("B");
+} else if (score >= 70) {
+    print("C");
+} else if (score >= 60) {
+    print("D");
+} else {
+    print("F");
+}
+score = 95;
+if (score >= 90) {
+    print("A");
+} else if (score >= 80) {
+    print("B");
+} else {
+    print("other");
+}
+score = 10;
+if (score >= 90) {
+    print("A");
+} else if (score >= 80) {
+    print("B");
+} else {
+    print("other");
+}
+score = 85;
+if (score >= 90) {
+    print("A");
+} else if (score >= 80) {
+    print("B");
+}
+score = 50;
+if (score >= 90) {
+    print("never printed");
+} else if (score >= 80) {
+    print("never printed");
+}
+int value = 5;
+if (value > 1) {
+    print("first match");
+} else if (value > 2) {
+    print("second match");
+} else if (value > 3) {
+    print("third match");
+}
+print("end");

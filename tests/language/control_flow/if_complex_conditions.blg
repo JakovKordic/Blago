@@ -1,0 +1,29 @@
+int age = 25;
+bool member = true;
+string city = "Zagreb";
+if (age >= 18 && member) {
+    print("adult member");
+}
+if (age < 18 || city == "Zagreb") {
+    print("minor or from Zagreb");
+}
+if (!(age > 30) && city != "Split") {
+    print("young and not from Split");
+}
+if ((age > 20 && age < 30) || !member) {
+    print("in twenties");
+}
+if (age > 30 || (member && city == "Rijeka")) {
+    print("never printed");
+} else {
+    print("condition false");
+}
+int divisor = 0;
+if (divisor != 0 && 10 / divisor > 1) {
+    print("never printed");
+} else {
+    print("short-circuit and");
+}
+if (divisor == 0 || 10 / divisor > 1) {
+    print("short-circuit or");
+}

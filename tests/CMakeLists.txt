@@ -35,6 +35,23 @@ set(VARIABLE_TESTS
     function_scope_variables
 )
 
+set(CONTROL_FLOW_TESTS
+    if_basic
+    if_else
+    else_if_chain
+    nested_if
+    if_complex_conditions
+    while_basic
+    while_nested
+    while_break_continue
+    for_basic
+    for_header_variants
+    for_nested
+    for_break_continue
+    nested_break_continue
+    control_flow_scopes
+)
+
 foreach(test_name IN LISTS LITERAL_TESTS)
     add_test(
         NAME ${test_name}
@@ -64,6 +81,17 @@ foreach(test_name IN LISTS VARIABLE_TESTS)
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.expected
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
+    )
+endforeach()
+
+foreach(test_name IN LISTS CONTROL_FLOW_TESTS)
+    add_test(
+        NAME ${test_name}
+        COMMAND ${CMAKE_COMMAND}
+            -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
+            -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/control_flow/${test_name}.blg
+            -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/control_flow/${test_name}.expected
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()
