@@ -1,0 +1,34 @@
+float average(float a, float b) {
+    return (a + b) / 2.0;
+}
+
+string repeat(string text, int times) {
+    string result = "";
+    for (int i = 0; i < times; i = i + 1) {
+        result = result + text;
+    }
+    return result;
+}
+
+string choose(bool condition, string yes, string no) {
+    if (condition) {
+        return yes;
+    }
+    return no;
+}
+
+bool isVowel(char c) {
+    return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
+}
+
+string mixed(int i, float f, bool b, char c, string s) {
+    return s + ":" + i + ":" + f + ":" + b + ":" + c;
+}
+
+print(average(3.0, 4.0));
+print(repeat("ab", 3));
+print(choose(true, "yes", "no"));
+print(choose(false, "yes", "no"));
+print(isVowel('e'));
+print(isVowel('x'));
+print(mixed(1, 2.5, true, 'z', "all"));

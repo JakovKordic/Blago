@@ -1,0 +1,47 @@
+int counter = 0;
+string prefix = ">> ";
+int value = 1;
+
+void increment() {
+    counter = counter + 1;
+}
+
+void addTo(int amount) {
+    counter = counter + amount;
+}
+
+string format(string text) {
+    return prefix + text;
+}
+
+int shadowGlobal(int value) {
+    value = value * 100;
+    return value;
+}
+
+int localShadow() {
+    int value = 50;
+    value = value + 1;
+    return value;
+}
+
+int useLocals(int a) {
+    int doubled = a * 2;
+    int tripled = a * 3;
+    return doubled + tripled;
+}
+
+increment();
+increment();
+addTo(10);
+print(counter);
+print(format("message"));
+print(shadowGlobal(3));
+print(value);
+print(localShadow());
+print(value);
+print(useLocals(4));
+int doubled = 7;
+print(doubled);
+print(useLocals(1));
+print(doubled);

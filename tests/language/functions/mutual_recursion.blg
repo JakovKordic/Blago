@@ -1,0 +1,36 @@
+bool isEven(int n) {
+    if (n == 0) {
+        return true;
+    }
+    return isOdd(n - 1);
+}
+
+bool isOdd(int n) {
+    if (n == 0) {
+        return false;
+    }
+    return isEven(n - 1);
+}
+
+void ping(int n) {
+    if (n == 0) {
+        return;
+    }
+    print("ping " + n);
+    pong(n - 1);
+}
+
+void pong(int n) {
+    if (n == 0) {
+        return;
+    }
+    print("pong " + n);
+    ping(n - 1);
+}
+
+print(isEven(0));
+print(isEven(7));
+print(isEven(10));
+print(isOdd(7));
+print(isOdd(10));
+ping(4);

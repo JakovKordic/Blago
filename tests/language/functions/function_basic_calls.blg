@@ -1,0 +1,28 @@
+void sayHello() {
+    print("Hello from BLAGO");
+}
+
+void greet(string name) {
+    print("Hello, " + name);
+}
+
+void printSum(int a, int b, int c) {
+    print(a + b + c);
+}
+
+int answer() {
+    return 42;
+}
+
+int square(int n) {
+    return n * n;
+}
+
+sayHello();
+greet("World");
+printSum(1, 2, 3);
+print(answer());
+print(square(7));
+answer();
+square(3);
+print("end");

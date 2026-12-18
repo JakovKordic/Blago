@@ -1,0 +1,16 @@
+int 5
+float 2.5
+string BLAGO
+bool false
+char k
+1
+3
+6
+int-string
+string-int
+show()
+show(int) 9
+int 4
+float 1.5
+int 8
+float 5.5

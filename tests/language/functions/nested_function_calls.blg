@@ -1,0 +1,30 @@
+int double(int x) {
+    return x * 2;
+}
+
+int addOne(int x) {
+    return x + 1;
+}
+
+int doubleThenAddOne(int x) {
+    return addOne(double(x));
+}
+
+int pipeline(int x) {
+    int step = doubleThenAddOne(x);
+    step = double(step);
+    return addOne(step);
+}
+
+void report(int x) {
+    print("input " + x + " -> " + pipeline(x));
+}
+
+void reportAll() {
+    report(1);
+    report(5);
+}
+
+print(doubleThenAddOne(3));
+print(pipeline(3));
+reportAll();

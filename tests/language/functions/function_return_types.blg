@@ -1,0 +1,45 @@
+int getInt() {
+    return 7;
+}
+
+float getFloat() {
+    return 3.5;
+}
+
+bool getBool() {
+    return true;
+}
+
+char getChar() {
+    return 'Q';
+}
+
+string getString() {
+    return "text";
+}
+
+void doNothing() {
+    return;
+}
+
+noReturnType() {
+    print("implicit void");
+}
+
+print(getInt());
+print(getFloat());
+print(getBool());
+print(getChar());
+print(getString());
+doNothing();
+noReturnType();
+int i = getInt();
+float f = getFloat() * 2.0;
+bool b = !getBool();
+char c = getChar();
+string s = getString() + "!";
+print(i);
+print(f);
+print(b);
+print(c);
+print(s);

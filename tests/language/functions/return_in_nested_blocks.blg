@@ -1,0 +1,71 @@
+string classify(int n) {
+    if (n < 0) {
+        return "negative";
+    } else if (n == 0) {
+        return "zero";
+    } else {
+        if (n > 100) {
+            return "large";
+        }
+    }
+    return "positive";
+}
+
+int findFirstMultiple(int start, int divisor) {
+    int i = start;
+    while (true) {
+        if (i % divisor == 0) {
+            return i;
+        }
+        i = i + 1;
+    }
+    return -1;
+}
+
+int indexOfFirstOver(int limit) {
+    for (int i = 0; i < 10; i = i + 1) {
+        if (i * i > limit) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int nestedLoops() {
+    for (int i = 1; i <= 5; i = i + 1) {
+        for (int j = 1; j <= 5; j = j + 1) {
+            if (i * j == 12) {
+                return i * 10 + j;
+            }
+        }
+    }
+    return 0;
+}
+
+void stopEarly(int limit) {
+    int i = 0;
+    while (i < 10) {
+        if (i == limit) {
+            print("stopped at " + i);
+            return;
+        }
+        i = i + 1;
+    }
+    print("never stopped");
+}
+
+print(classify(-5));
+print(classify(0));
+print(classify(500));
+print(classify(42));
+print(findFirstMultiple(10, 7));
+print(indexOfFirstOver(20));
+print(indexOfFirstOver(1000));
+print(nestedLoops());
+stopEarly(3);
+stopEarly(20);
+int after = 0;
+for (int k = 0; k < 3; k = k + 1) {
+    after = after + indexOfFirstOver(k);
+}
+print(after);

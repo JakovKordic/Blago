@@ -52,6 +52,20 @@ set(CONTROL_FLOW_TESTS
     control_flow_scopes
 )
 
+set(FUNCTION_TESTS
+    function_basic_calls
+    function_calls_in_expressions
+    function_call_before_definition
+    function_return_types
+    function_parameter_types
+    function_overloading
+    recursion
+    mutual_recursion
+    function_scopes
+    nested_function_calls
+    return_in_nested_blocks
+)
+
 foreach(test_name IN LISTS LITERAL_TESTS)
     add_test(
         NAME ${test_name}
@@ -92,6 +106,17 @@ foreach(test_name IN LISTS CONTROL_FLOW_TESTS)
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/control_flow/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/control_flow/${test_name}.expected
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
+    )
+endforeach()
+
+foreach(test_name IN LISTS FUNCTION_TESTS)
+    add_test(
+        NAME ${test_name}
+        COMMAND ${CMAKE_COMMAND}
+            -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
+            -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/functions/${test_name}.blg
+            -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/functions/${test_name}.expected
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()

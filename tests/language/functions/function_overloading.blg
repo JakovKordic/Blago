@@ -1,0 +1,66 @@
+string describe(int value) {
+    return "int " + value;
+}
+
+string describe(float value) {
+    return "float " + value;
+}
+
+string describe(string value) {
+    return "string " + value;
+}
+
+string describe(bool value) {
+    return "bool " + value;
+}
+
+string describe(char value) {
+    return "char " + value;
+}
+
+int sum(int a) {
+    return a;
+}
+
+int sum(int a, int b) {
+    return a + b;
+}
+
+int sum(int a, int b, int c) {
+    return a + b + c;
+}
+
+string combine(int a, string b) {
+    return "int-string";
+}
+
+string combine(string a, int b) {
+    return "string-int";
+}
+
+void show() {
+    print("show()");
+}
+
+void show(int x) {
+    print("show(int) " + x);
+}
+
+print(describe(5));
+print(describe(2.5));
+print(describe("BLAGO"));
+print(describe(false));
+print(describe('k'));
+print(sum(1));
+print(sum(1, 2));
+print(sum(1, 2, 3));
+print(combine(1, "a"));
+print(combine("a", 1));
+show();
+show(9);
+int n = 4;
+float x = 1.5;
+print(describe(n));
+print(describe(x));
+print(describe(n * 2));
+print(describe(n + x));
