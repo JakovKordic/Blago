@@ -6,6 +6,23 @@ set(LITERAL_TESTS
     string_literals
 )
 
+set(EXPRESSION_TESTS
+    arithmetic_precedence
+    unary_operators
+    modulo_operator
+    comparison_operators
+    logical_operators
+    string_concatenation
+    mixed_numeric_types
+    nested_expressions
+    combined_expressions
+    equality_operators
+    numeric_edge_cases
+    operator_precedence
+    string_edge_cases
+    expression_combinations
+)
+
 foreach(test_name IN LISTS LITERAL_TESTS)
     add_test(
         NAME ${test_name}
@@ -13,6 +30,17 @@ foreach(test_name IN LISTS LITERAL_TESTS)
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/literals/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/literals/${test_name}.expected
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
+    )
+endforeach()
+
+foreach(test_name IN LISTS EXPRESSION_TESTS)
+    add_test(
+        NAME ${test_name}
+        COMMAND ${CMAKE_COMMAND}
+            -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
+            -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.blg
+            -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.expected
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()

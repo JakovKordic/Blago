@@ -1,0 +1,10 @@
+print(5 == 5);
+print(5 != 3);
+print(3.14 == 3.14);
+print(2.5 != 3.5);
+print(true == true);
+print(true != false);
+print('A' == 'A');
+print('A' != 'B');
+print("BLAGO" == "BLAGO");
+print("BLAGO" != "blago");
