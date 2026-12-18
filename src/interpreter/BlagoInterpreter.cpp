@@ -567,6 +567,14 @@ antlrcpp::Any BlagoInterpreter::visitComparisonExpression(BlagoParser::Compariso
         if (ctx->NOT_EQUAL()) return leftValue != rightValue;
     }
 
+    if (left.type() == typeid(char) && right.type() == typeid(char)) {
+        char leftValue = std::any_cast<char>(left);
+        char rightValue = std::any_cast<char>(right);
+
+        if (ctx->EQUAL()) return leftValue == rightValue;
+        if (ctx->NOT_EQUAL()) return leftValue != rightValue;
+    }
+
     throw std::runtime_error("Invalid comparison between values");
 }
 
