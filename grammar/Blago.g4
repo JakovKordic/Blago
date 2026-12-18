@@ -1,7 +1,19 @@
 grammar Blago;
 
 program
-    : statement* EOF
+    : (functionDeclaration | statement)* EOF
+    ;
+
+functionDeclaration
+    : returnType? IDENTIFIER LPAREN parameterList? RPAREN block
+    ;
+
+parameterList
+    : parameter (COMMA parameter)*
+    ;
+
+parameter
+    : type IDENTIFIER
     ;
 
 statement
@@ -13,6 +25,16 @@ statement
     | forStatement
     | breakStatement
     | continueStatement
+    | returnStatement
+    | functionCallStatement
+    ;
+
+functionCallStatement
+    : functionCall SEMICOLON
+    ;
+
+returnStatement
+    : RETURN expression? SEMICOLON
     ;
 
 forStatement
@@ -46,6 +68,11 @@ type
     | STRING
     | BOOL
     | CHAR
+    ;
+
+returnType
+    : type
+    | VOID
     ;
 
 printStatement
@@ -105,11 +132,20 @@ factor
     | CHAR_LITERAL
     | BOOLEAN_LITERAL
     | variable
+    | functionCall
     | LPAREN expression RPAREN
     ;
 
 variable
     : IDENTIFIER
+    ;
+
+functionCall
+    : IDENTIFIER LPAREN argumentList? RPAREN
+    ;
+
+argumentList
+    : expression (COMMA expression)*
     ;
 
 PRINT
@@ -122,6 +158,10 @@ LPAREN
 
 RPAREN
     : ')'
+    ;
+
+COMMA
+    : ','
     ;
 
 SEMICOLON
@@ -215,6 +255,10 @@ CONTINUE
     : 'continue'
     ;
 
+RETURN
+    : 'return'
+    ;
+
 INT
     : 'int'
     ;
@@ -233,6 +277,10 @@ BOOL
 
 CHAR
     : 'char'
+    ;
+
+VOID
+    : 'void'
     ;
 
 ASSIGN
