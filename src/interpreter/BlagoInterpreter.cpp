@@ -5,6 +5,7 @@
 #include <string>
 #include <iostream>
 #include <limits>
+#include <sstream>
 
 void BlagoInterpreter::loadFunctions(BlagoParser::ProgramContext* ctx) {
     for (auto function : ctx->functionDeclaration()) {
@@ -72,6 +73,12 @@ Value toValue(const antlrcpp::Any& value) {
     if (value.type() == typeid(std::string)) return std::any_cast<std::string>(value);
 
     throw std::runtime_error("Unsupported variable value");
+}
+
+std::string floatToString(float value) {
+    std::ostringstream stream;
+    stream << value;
+    return stream.str();
 }
 
 antlrcpp::Any toAny(const Value& value) {
@@ -479,16 +486,20 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
             ? std::any_cast<std::string>(left)
             : left.type() == typeid(bool)
                 ? (std::any_cast<bool>(left) ? "true" : "false")
-                : left.type() == typeid(float)
-                    ? std::to_string(std::any_cast<float>(left))
-                    : std::to_string(std::any_cast<int>(left));
+                : left.type() == typeid(char)
+                    ? std::string(1, std::any_cast<char>(left))
+                    : left.type() == typeid(float)
+                        ? floatToString((std::any_cast<float>(left)))
+                        : std::to_string(std::any_cast<int>(left));
         std::string rightText = right.type() == typeid(std::string)
             ? std::any_cast<std::string>(right)
             : right.type() == typeid(bool)
                 ? (std::any_cast<bool>(right) ? "true" : "false")
-                : right.type() == typeid(float)
-                    ? std::to_string(std::any_cast<float>(right))
-                    : std::to_string(std::any_cast<int>(right));
+                : right.type() == typeid(char)
+                    ? std::string(1, std::any_cast<char>(right))
+                    : right.type() == typeid(float)
+                        ? floatToString((std::any_cast<float>(right)))
+                        : std::to_string(std::any_cast<int>(right));
 
             return leftText + rightText;
         }
