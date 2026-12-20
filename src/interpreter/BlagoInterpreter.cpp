@@ -87,25 +87,25 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
-void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
+void BlagoInterpreter::declareVariable(
+    const std::string& name,
+    const std::string& type,
+    const std::optional<antlrcpp::Any>& result
+) {
     auto& currentScope = scopes.back();
 
-    if (currentScope.find(name) != currentScope.end()){
+    if (currentScope.find(name) != currentScope.end()) {
         throw std::runtime_error("Variable '" + name + "' is already declared");
     }
-    Value value;
-    if (result.has_value()) {
-        value = toValue(*result);
 
-        value = TypeSystem::convertValue(type, value);
-    } else {
-        value =
-            type == "int" ? Value{0} :
-            type == "float" ? Value{0.0f} :
-            type == "bool" ? Value{false} :
-            type == "char" ? Value{'\0'} :
-            type == "string" ? Value{std::string{}} :
-            throw std::runtime_error("Unknown type '" + type + "'");
+    if (!TypeSystem::isValidType(type)) {
+        throw std::runtime_error("Unknown type '" + type + "'");
+    }
+
+    Value value = Uninitialized{};
+
+    if (result.has_value()) {
+        value = TypeSystem::convertValue(type, toValue(*result));
     }
 
     currentScope[name] = {type, value};
@@ -165,7 +165,13 @@ antlrcpp::Any BlagoInterpreter::visitVariable(BlagoParser::VariableContext* ctx)
         throw std::runtime_error("Variable '" + name + "' is not declared");
     }
 
-    return toAny(it->find(name)->second.value);
+    const auto& variable = it->find(name)->second;
+
+    if (std::holds_alternative<Uninitialized>(variable.value)) {
+        throw std::runtime_error("Variable '" + name + "' is not initialized");
+    }
+
+    return toAny(variable.value);
 }
 
 antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallContext* ctx) {

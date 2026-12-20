@@ -25,8 +25,9 @@ set(EXPRESSION_TESTS
 
 set(VARIABLE_TESTS
     declaration_with_initializer
-    declaration_default_values
     assignment_after_declaration
+    uninitialized_variable_assignment
+    uninitialized_variable_read
     multiple_reassignments
     variables_in_expressions
     outer_scope_access
@@ -89,12 +90,19 @@ foreach(test_name IN LISTS EXPRESSION_TESTS)
 endforeach()
 
 foreach(test_name IN LISTS VARIABLE_TESTS)
+    if(test_name STREQUAL "uninitialized_variable_read")
+        set(expected_error_arg -DEXPECTED_ERROR=TRUE)
+    else()
+        set(expected_error_arg)
+    endif()
+
     add_test(
         NAME ${test_name}
         COMMAND ${CMAKE_COMMAND}
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.expected
+            ${expected_error_arg}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()
