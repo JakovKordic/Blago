@@ -21,12 +21,16 @@ add_executable(blago
     generated/BlagoBaseVisitor.cpp
     generated/BlagoVisitor.cpp
     src/interpreter/Function.h
+    src/types/Variable.h
+    src/types/TypeSystem.h
+    src/types/TypeSystem.cpp
 )
 
 target_link_libraries(blago PRIVATE antlr4_shared)
 
 target_include_directories(blago PRIVATE
     generated
+    src
 )
 
 if(BUILD_TESTING)

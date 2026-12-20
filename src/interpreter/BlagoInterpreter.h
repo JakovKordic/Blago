@@ -4,7 +4,8 @@
 #include <unordered_map>
 #include <vector>
 #include <optional>
-#include "Variable.h"
+#include "types/Variable.h"
+#include "types/TypeSystem.h"
 #include "Function.h"
 #include "BlagoBaseVisitor.h"
 
@@ -14,7 +15,6 @@ private:
     std::vector<std::unordered_map<std::string, Variable>> scopes{
         std::unordered_map<std::string, Variable>{}
     };
-    std::string getValueType(const Value& value);
 public:
     antlrcpp::Any visitFactor(BlagoParser::FactorContext* ctx) override;
     antlrcpp::Any visitTerm(BlagoParser::TermContext* ctx) override;

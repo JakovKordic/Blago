@@ -87,16 +87,6 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
-std::string BlagoInterpreter::getValueType(const Value& value) {
-    if (std::holds_alternative<int>(value)) return "int";
-    if (std::holds_alternative<float>(value)) return "float";
-    if (std::holds_alternative<bool>(value)) return "bool";
-    if (std::holds_alternative<char>(value)) return "char";
-    if (std::holds_alternative<std::string>(value)) return "string";
-
-    throw std::runtime_error("Unsupported value type");
-}
-
 void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
     auto& currentScope = scopes.back();
 
@@ -107,16 +97,7 @@ void BlagoInterpreter::declareVariable(const std::string& name, const std::strin
     if (result.has_value()) {
         value = toValue(*result);
 
-        bool validType =
-            (type == "int" && std::holds_alternative<int>(value)) ||
-            (type == "float" && std::holds_alternative<float>(value)) ||
-            (type == "bool" && std::holds_alternative<bool>(value)) ||
-            (type == "char" && std::holds_alternative<char>(value)) ||
-            (type == "string" && std::holds_alternative<std::string>(value));
-
-        if (!validType) {
-            throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
-        }
+        value = TypeSystem::convertValue(type, value);
     } else {
         value =
             type == "int" ? Value{0} :
@@ -144,16 +125,7 @@ void BlagoInterpreter::assignVariable(const std::string& name, const antlrcpp::A
     auto variable = it->find(name);
     Value value = toValue(result);
 
-    bool validType =
-        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
-        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
-        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
-        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
-        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
-    
-    if (!validType){
-        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
-    }
+    value = TypeSystem::convertValue(variable->second.type, value);
 
     variable->second.value = value;
 }
@@ -173,34 +145,9 @@ antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDe
 
 antlrcpp::Any BlagoInterpreter::visitAssignment(BlagoParser::AssignmentContext* ctx) {
     std::string name = ctx->IDENTIFIER()->getText();
-
-    auto it = scopes.rbegin();
-
-    while (it != scopes.rend() && it->find(name) == it->end()) {
-        ++it;
-    }
-
-    if (it == scopes.rend()) {
-        throw std::runtime_error("Variable '" + name + "' is not declared");
-    }
-
-    auto variable = it->find(name);
-
     auto result = visit(ctx->expression());
-    Value value = toValue(result);
 
-    bool validType =
-        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
-        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
-        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
-        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
-        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
-
-    if (!validType) {
-        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
-    }
-
-    variable->second.value = value;
+    assignVariable(name, result);
 
     return nullptr;
 }
@@ -249,7 +196,7 @@ antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallConte
         matches = true;
 
         for (size_t i = 0; i < arguments.size(); i++) {
-            if (function.parameters[i].type != getValueType(toValue(arguments[i]))) {
+            if (function.parameters[i].type != TypeSystem::getValueType(toValue(arguments[i]))) {
                 matches = false;
                 break;
             }
@@ -291,7 +238,7 @@ antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallConte
         }
 
         if (returnException.value.has_value()) {
-            if (getValueType(*returnException.value) != selectedFunction->returnType) {
+            if (TypeSystem::getValueType(*returnException.value) != selectedFunction->returnType) {
                 exitScope();
                 throw std::runtime_error("Return type mismatch in function '" + name + "'");
             }
