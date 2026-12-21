@@ -1,0 +1,17 @@
+char yes = true;
+char no = false;
+print(no == '\0');
+print(yes == '\0');
+
+int yesCode = yes;
+int noCode = no;
+print(yesCode);
+print(noCode);
+
+char assigned = 'A';
+assigned = true;
+print(assigned == yes);
+
+bool flag = false;
+assigned = flag;
+print(assigned == no);

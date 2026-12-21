@@ -1,0 +1,16 @@
+float letter = 'A';
+float digit = '0';
+float zero = '\0';
+print(letter);
+print(digit);
+print(zero);
+
+print(letter + 0.5);
+
+float assigned = 2.5;
+assigned = 'z';
+print(assigned);
+
+char symbol = '\n';
+assigned = symbol;
+print(assigned);

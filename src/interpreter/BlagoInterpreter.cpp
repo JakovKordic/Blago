@@ -1,4 +1,3 @@
-#include "BlagoInterpreter.h"
 #include <stdexcept>
 #include <exception>
 #include <any>
@@ -6,6 +5,9 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <cmath>
+#include "utils/ArithmeticUtils.h"
+#include "BlagoInterpreter.h"
 
 void BlagoInterpreter::loadFunctions(BlagoParser::ProgramContext* ctx) {
     for (auto function : ctx->functionDeclaration()) {
@@ -87,44 +89,25 @@ antlrcpp::Any toAny(const Value& value) {
     }, value);
 }
 
-std::string BlagoInterpreter::getValueType(const Value& value) {
-    if (std::holds_alternative<int>(value)) return "int";
-    if (std::holds_alternative<float>(value)) return "float";
-    if (std::holds_alternative<bool>(value)) return "bool";
-    if (std::holds_alternative<char>(value)) return "char";
-    if (std::holds_alternative<std::string>(value)) return "string";
-
-    throw std::runtime_error("Unsupported value type");
-}
-
-void BlagoInterpreter::declareVariable(const std::string& name, const std::string& type, const std::optional<antlrcpp::Any>& result){
+void BlagoInterpreter::declareVariable(
+    const std::string& name,
+    const std::string& type,
+    const std::optional<antlrcpp::Any>& result
+) {
     auto& currentScope = scopes.back();
 
-    if (currentScope.find(name) != currentScope.end()){
+    if (currentScope.find(name) != currentScope.end()) {
         throw std::runtime_error("Variable '" + name + "' is already declared");
     }
-    Value value;
+
+    if (!TypeSystem::isValidType(type)) {
+        throw std::runtime_error("Unknown type '" + type + "'");
+    }
+
+    Value value = Uninitialized{};
+
     if (result.has_value()) {
-        value = toValue(*result);
-
-        bool validType =
-            (type == "int" && std::holds_alternative<int>(value)) ||
-            (type == "float" && std::holds_alternative<float>(value)) ||
-            (type == "bool" && std::holds_alternative<bool>(value)) ||
-            (type == "char" && std::holds_alternative<char>(value)) ||
-            (type == "string" && std::holds_alternative<std::string>(value));
-
-        if (!validType) {
-            throw std::runtime_error("Type mismatch in declaration of variable '" + name + "'");
-        }
-    } else {
-        value =
-            type == "int" ? Value{0} :
-            type == "float" ? Value{0.0f} :
-            type == "bool" ? Value{false} :
-            type == "char" ? Value{'\0'} :
-            type == "string" ? Value{std::string{}} :
-            throw std::runtime_error("Unknown type '" + type + "'");
+        value = TypeSystem::convertValue(type, toValue(*result));
     }
 
     currentScope[name] = {type, value};
@@ -144,16 +127,7 @@ void BlagoInterpreter::assignVariable(const std::string& name, const antlrcpp::A
     auto variable = it->find(name);
     Value value = toValue(result);
 
-    bool validType =
-        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
-        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
-        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
-        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
-        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
-    
-    if (!validType){
-        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
-    }
+    value = TypeSystem::convertValue(variable->second.type, value);
 
     variable->second.value = value;
 }
@@ -173,34 +147,9 @@ antlrcpp::Any BlagoInterpreter::visitVariableDeclaration(BlagoParser::VariableDe
 
 antlrcpp::Any BlagoInterpreter::visitAssignment(BlagoParser::AssignmentContext* ctx) {
     std::string name = ctx->IDENTIFIER()->getText();
-
-    auto it = scopes.rbegin();
-
-    while (it != scopes.rend() && it->find(name) == it->end()) {
-        ++it;
-    }
-
-    if (it == scopes.rend()) {
-        throw std::runtime_error("Variable '" + name + "' is not declared");
-    }
-
-    auto variable = it->find(name);
-
     auto result = visit(ctx->expression());
-    Value value = toValue(result);
 
-    bool validType =
-        (variable->second.type == "int" && std::holds_alternative<int>(value)) ||
-        (variable->second.type == "float" && std::holds_alternative<float>(value)) ||
-        (variable->second.type == "bool" && std::holds_alternative<bool>(value)) ||
-        (variable->second.type == "char" && std::holds_alternative<char>(value)) ||
-        (variable->second.type == "string" && std::holds_alternative<std::string>(value));
-
-    if (!validType) {
-        throw std::runtime_error("Type mismatch in assignment to variable '" + name + "'");
-    }
-
-    variable->second.value = value;
+    assignVariable(name, result);
 
     return nullptr;
 }
@@ -218,7 +167,13 @@ antlrcpp::Any BlagoInterpreter::visitVariable(BlagoParser::VariableContext* ctx)
         throw std::runtime_error("Variable '" + name + "' is not declared");
     }
 
-    return toAny(it->find(name)->second.value);
+    const auto& variable = it->find(name)->second;
+
+    if (std::holds_alternative<Uninitialized>(variable.value)) {
+        throw std::runtime_error("Variable '" + name + "' is not initialized");
+    }
+
+    return toAny(variable.value);
 }
 
 antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallContext* ctx) {
@@ -249,7 +204,7 @@ antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallConte
         matches = true;
 
         for (size_t i = 0; i < arguments.size(); i++) {
-            if (function.parameters[i].type != getValueType(toValue(arguments[i]))) {
+            if (function.parameters[i].type != TypeSystem::getValueType(toValue(arguments[i]))) {
                 matches = false;
                 break;
             }
@@ -291,7 +246,7 @@ antlrcpp::Any BlagoInterpreter::visitFunctionCall(BlagoParser::FunctionCallConte
         }
 
         if (returnException.value.has_value()) {
-            if (getValueType(*returnException.value) != selectedFunction->returnType) {
+            if (TypeSystem::getValueType(*returnException.value) != selectedFunction->returnType) {
                 exitScope();
                 throw std::runtime_error("Return type mismatch in function '" + name + "'");
             }
@@ -400,59 +355,89 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
 antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
     if (ctx->term() == nullptr) {
         return visit(ctx->factor());
-    } 
+    }
 
     auto left = visit(ctx->term());
     auto right = visit(ctx->factor());
     
-    if (left.type() == typeid(int) && right.type() == typeid(int)) {
-        int leftValue = std::any_cast<int>(left);
-        int rightValue = std::any_cast<int>(right);
+    Value leftValue = toValue(left);
+    Value rightValue = toValue(right);
+
+    std::string leftType = TypeSystem::getValueType(leftValue);
+    std::string rightType = TypeSystem::getValueType(rightValue);
+
+    std::string resultType = TypeSystem::getArithmeticResultType(
+        ctx->MULTIPLY() ? "*" :
+        ctx->DIVIDE() ? "/" : "%",
+        leftType,
+        rightType
+    );
+    
+    leftValue = TypeSystem::convertValue(resultType, leftValue);
+    rightValue = TypeSystem::convertValue(resultType, rightValue);
+
+    if (resultType == "int") {
+        int left = std::get<int>(leftValue);
+        int right = std::get<int>(rightValue);
 
         if (ctx->MULTIPLY()) {
-            return leftValue * rightValue;
-        } 
-
-        if (ctx->MODULO()) {
-            if(rightValue == 0) {
-                throw std::runtime_error("Division by zero in modulo operation");
-            }
-            if(leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
-                throw std::runtime_error("Integer overflow in modulo operation");
-            }
-            return leftValue % rightValue;
+            return ArithmeticUtils::checkedMultiplyIntegral(left, right);
         }
-        if(ctx->DIVIDE()) {
-            if(rightValue == 0) {
+        if (ctx->DIVIDE()) {
+            if (right == 0) {
                 throw std::runtime_error("Division by zero in division operation");
             }
-            if (leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
+
+            if (
+                left == std::numeric_limits<int>::min() &&
+                right == -1
+            ) {
                 throw std::runtime_error("Integer overflow in division operation");
             }
-        }
-        return leftValue / rightValue;
-    }
 
-    float leftValue = left.type() == typeid(int)
-        ? std::any_cast<int>(left)
-        : std::any_cast<float>(left);
-    float rightValue = right.type() == typeid(int)
-        ? std::any_cast<int>(right)
-        : std::any_cast<float>(right);
+            return left / right;
+        }
+        if (ctx->MODULO()) {
+            if (right == 0) {
+                throw std::runtime_error("Division by zero in modulo operation");
+            }
+
+            if (
+                left == std::numeric_limits<int>::min() &&
+                right == -1
+            ) {
+                throw std::runtime_error("Integer overflow in modulo operation");
+            }
+
+            return left % right;
+        }
+    }
     
-    if (ctx->MODULO()) {
-        throw std::runtime_error("Modulo operator requires integer operands");
-    }
+    if (resultType == "float") {
+        float left = std::get<float>(leftValue);
+        float right = std::get<float>(rightValue);
 
-    if (ctx->MULTIPLY()) {
-        return leftValue * rightValue;
-    }
-    if(ctx->DIVIDE()) {
-        if( rightValue == 0.0f) {
-            throw std::runtime_error("Division by zero in division operation");
+        if (ctx->MULTIPLY()) {
+            return ArithmeticUtils::checkedMultiplyFloatingPoint(left, right);
+        }
+
+        if (ctx->DIVIDE()) {
+            if (right == 0.0f) {
+                throw std::runtime_error("Division by zero in division operation");
+            }
+
+            return left / right;
+        }
+
+        if (ctx->MODULO()) {
+            if (right == 0.0f) {
+                throw std::runtime_error("Division by zero in modulo operation");
+            }
+
+            return std::fmod(left, right);
         }
     }
-    return leftValue / rightValue;
+    throw std::runtime_error("Unsupported arithmetic operation");
 }
 
 antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::ArithmeticExpressionContext* ctx) {
@@ -463,63 +448,63 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
     auto left = visit(ctx->arithmeticExpression());
     auto right = visit(ctx->term());
 
+    Value leftValue = toValue(left);
+    Value rightValue = toValue(right);
+
+    std::string leftType = TypeSystem::getValueType(leftValue);
+    std::string rightType = TypeSystem::getValueType(rightValue);
+
     if (ctx->PLUS()) {
-        if (left.type() == typeid(int) && right.type() == typeid(int)) {
-            return std::any_cast<int>(left) + std::any_cast<int>(right);
-        }
+        if (leftType != "string" && rightType != "string") {
+            std::string resultType = TypeSystem::getArithmeticResultType(
+                "+", leftType, rightType
+            );
 
-        if (left.type() == typeid(float) || right.type() == typeid(float)) {
-            if (left.type() != typeid(std::string) && right.type() != typeid(std::string)) {
-                float leftValue = left.type() == typeid(int)
-                    ? static_cast<float>(std::any_cast<int>(left))
-                    : std::any_cast<float>(left);
+            leftValue = TypeSystem::convertValue(resultType, leftValue);
+            rightValue = TypeSystem::convertValue(resultType, rightValue);
 
-                float rightValue = right.type() == typeid(int)
-                    ? static_cast<float>(std::any_cast<int>(right))
-                    : std::any_cast<float>(right);
-
-                return leftValue + rightValue;
+            if (resultType == "int") {
+                return std::get<int>(leftValue) + std::get<int>(rightValue);
             }
+
+            return std::get<float>(leftValue) + std::get<float>(rightValue);
         }
 
-        std::string leftText = left.type() == typeid(std::string)
-            ? std::any_cast<std::string>(left)
-            : left.type() == typeid(bool)
-                ? (std::any_cast<bool>(left) ? "true" : "false")
-                : left.type() == typeid(char)
-                    ? std::string(1, std::any_cast<char>(left))
-                    : left.type() == typeid(float)
-                        ? floatToString((std::any_cast<float>(left)))
-                        : std::to_string(std::any_cast<int>(left));
-        std::string rightText = right.type() == typeid(std::string)
-            ? std::any_cast<std::string>(right)
-            : right.type() == typeid(bool)
-                ? (std::any_cast<bool>(right) ? "true" : "false")
-                : right.type() == typeid(char)
-                    ? std::string(1, std::any_cast<char>(right))
-                    : right.type() == typeid(float)
-                        ? floatToString((std::any_cast<float>(right)))
-                        : std::to_string(std::any_cast<int>(right));
+        std::string leftText = leftType == "string"
+            ? std::get<std::string>(leftValue)
+            : leftType == "bool"
+                ? (std::get<bool>(leftValue) ? "true" : "false")
+                : leftType == "char"
+                    ? std::string(1, std::get<char>(leftValue))
+                    : leftType == "float"
+                        ? floatToString(std::get<float>(leftValue))
+                        : std::to_string(std::get<int>(leftValue));
 
-            return leftText + rightText;
-        }
+        std::string rightText = rightType == "string"
+            ? std::get<std::string>(rightValue)
+            : rightType == "bool"
+                ? (std::get<bool>(rightValue) ? "true" : "false")
+                : rightType == "char"
+                    ? std::string(1, std::get<char>(rightValue))
+                    : rightType == "float"
+                        ? floatToString(std::get<float>(rightValue))
+                        : std::to_string(std::get<int>(rightValue));
 
-    if (left.type() == typeid(int) && right.type() == typeid(int)) {
-        int leftValue = std::any_cast<int>(left);
-        int rightValue = std::any_cast<int>(right);
-
-        return leftValue - rightValue;
+        return leftText + rightText;
     }
 
-    float leftValue = left.type() == typeid(int)
-        ? static_cast<float>(std::any_cast<int>(left))
-        : std::any_cast<float>(left);
+    std::string resultType = TypeSystem::getArithmeticResultType(
+        "-", leftType, rightType
+    );
 
-    float rightValue = right.type() == typeid(int)
-        ? static_cast<float>(std::any_cast<int>(right))
-        : std::any_cast<float>(right);
+    leftValue = TypeSystem::convertValue(resultType, leftValue);
+    rightValue = TypeSystem::convertValue(resultType, rightValue);
 
-    return leftValue - rightValue;
+    if (resultType == "int") {
+        return std::get<int>(leftValue) - std::get<int>(rightValue);
+    }
+
+    return std::get<float>(leftValue) - std::get<float>(rightValue);
 }
 
 antlrcpp::Any BlagoInterpreter::visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) {

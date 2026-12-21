@@ -3,7 +3,9 @@
 #include <string>
 #include <variant>
 
-using Value = std::variant<int, float, bool, char, std::string>;
+struct Uninitialized {};
+
+using Value = std::variant<Uninitialized, int, float, bool, char, std::string>;
 
 struct Variable {
     std::string type;

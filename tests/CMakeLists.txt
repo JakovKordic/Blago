@@ -21,18 +21,30 @@ set(EXPRESSION_TESTS
     operator_precedence
     string_edge_cases
     expression_combinations
+    mixed_numeric_types_error
+    mixed_numeric_subtraction_error
+    invalid_subtraction_types_error
+    float_modulo_by_zero_error
+    integer_multiplication_overflow_error
+    float_multiplication_overflow_error
 )
 
 set(VARIABLE_TESTS
     declaration_with_initializer
-    declaration_default_values
     assignment_after_declaration
+    uninitialized_variable_assignment
+    uninitialized_variable_read
     multiple_reassignments
     variables_in_expressions
     outer_scope_access
     variable_shadowing
     scope_lifetime
     function_scope_variables
+    bool_to_int_conversion
+    bool_to_float_conversion
+    bool_to_char_conversion
+    char_to_int_conversion
+    char_to_float_conversion
 )
 
 set(CONTROL_FLOW_TESTS
@@ -78,23 +90,37 @@ foreach(test_name IN LISTS LITERAL_TESTS)
 endforeach()
 
 foreach(test_name IN LISTS EXPRESSION_TESTS)
+    if(test_name MATCHES "_error$")
+        set(expected_error_arg -DEXPECTED_ERROR=TRUE)
+    else()
+        set(expected_error_arg)
+    endif()
+
     add_test(
         NAME ${test_name}
         COMMAND ${CMAKE_COMMAND}
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.expected
+            ${expected_error_arg}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()
 
 foreach(test_name IN LISTS VARIABLE_TESTS)
+    if(test_name STREQUAL "uninitialized_variable_read")
+        set(expected_error_arg -DEXPECTED_ERROR=TRUE)
+    else()
+        set(expected_error_arg)
+    endif()
+
     add_test(
         NAME ${test_name}
         COMMAND ${CMAKE_COMMAND}
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/variables/${test_name}.expected
+            ${expected_error_arg}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()
@@ -118,5 +144,26 @@ foreach(test_name IN LISTS FUNCTION_TESTS)
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/functions/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/functions/${test_name}.expected
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
+    )
+endforeach()
+
+add_executable(type_system_tests
+    unit/type_system_tests.cpp
+    ${PROJECT_SOURCE_DIR}/src/types/TypeSystem.cpp
+)
+
+target_include_directories(type_system_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+
+set(TYPE_SYSTEM_TESTS
+    value_types
+    convert_value
+    can_implicitly_convert
+    arithmetic_result_type
+)
+
+foreach(test_name IN LISTS TYPE_SYSTEM_TESTS)
+    add_test(
+        NAME type_system_${test_name}
+        COMMAND type_system_tests ${test_name}
     )
 endforeach()

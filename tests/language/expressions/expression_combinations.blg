@@ -4,7 +4,7 @@ float c = 2.5;
 bool result = (a > b) && ((a % b) == 1);
 print(result);
 print((a + b) * 2 - 5);
-print((a / b) + c);
+print((a / b) + 2);
 print((a > 5) || (b < 0));
 print(!((a == b) || (c < 1.0)));
 print("Result: " + (a + b * 2));
