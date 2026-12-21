@@ -63,4 +63,3 @@ float x = 1.5;
 print(describe(n));
 print(describe(x));
 print(describe(n * 2));
-print(describe(n + x));

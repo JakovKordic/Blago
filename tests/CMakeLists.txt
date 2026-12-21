@@ -22,6 +22,8 @@ set(EXPRESSION_TESTS
     string_edge_cases
     expression_combinations
     mixed_numeric_types_error
+    mixed_numeric_subtraction_error
+    invalid_subtraction_types_error
 )
 
 set(VARIABLE_TESTS

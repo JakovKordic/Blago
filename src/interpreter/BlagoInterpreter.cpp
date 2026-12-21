@@ -418,63 +418,60 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
     auto left = visit(ctx->arithmeticExpression());
     auto right = visit(ctx->term());
 
+    Value leftValue = toValue(left);
+    Value rightValue = toValue(right);
+
+    std::string leftType = TypeSystem::getValueType(leftValue);
+    std::string rightType = TypeSystem::getValueType(rightValue);
+
     if (ctx->PLUS()) {
-        if (left.type() == typeid(int) && right.type() == typeid(int)) {
-            return std::any_cast<int>(left) + std::any_cast<int>(right);
-        }
+        if (
+            (leftType == "int" || leftType == "float") &&
+            (rightType == "int" || rightType == "float")
+        ) {
+            std::string resultType = TypeSystem::getArithmeticResultType(
+                "+", leftType, rightType
+            );
 
-        if (left.type() == typeid(float) || right.type() == typeid(float)) {
-            if (left.type() != typeid(std::string) && right.type() != typeid(std::string)) {
-                float leftValue = left.type() == typeid(int)
-                    ? static_cast<float>(std::any_cast<int>(left))
-                    : std::any_cast<float>(left);
-
-                float rightValue = right.type() == typeid(int)
-                    ? static_cast<float>(std::any_cast<int>(right))
-                    : std::any_cast<float>(right);
-
-                return leftValue + rightValue;
+            if (resultType == "int") {
+                return std::get<int>(leftValue) + std::get<int>(rightValue);
             }
+
+            return std::get<float>(leftValue) + std::get<float>(rightValue);
         }
 
-        std::string leftText = left.type() == typeid(std::string)
-            ? std::any_cast<std::string>(left)
-            : left.type() == typeid(bool)
-                ? (std::any_cast<bool>(left) ? "true" : "false")
-                : left.type() == typeid(char)
-                    ? std::string(1, std::any_cast<char>(left))
-                    : left.type() == typeid(float)
-                        ? floatToString((std::any_cast<float>(left)))
-                        : std::to_string(std::any_cast<int>(left));
-        std::string rightText = right.type() == typeid(std::string)
-            ? std::any_cast<std::string>(right)
-            : right.type() == typeid(bool)
-                ? (std::any_cast<bool>(right) ? "true" : "false")
-                : right.type() == typeid(char)
-                    ? std::string(1, std::any_cast<char>(right))
-                    : right.type() == typeid(float)
-                        ? floatToString((std::any_cast<float>(right)))
-                        : std::to_string(std::any_cast<int>(right));
+        std::string leftText = leftType == "string"
+            ? std::get<std::string>(leftValue)
+            : leftType == "bool"
+                ? (std::get<bool>(leftValue) ? "true" : "false")
+                : leftType == "char"
+                    ? std::string(1, std::get<char>(leftValue))
+                    : leftType == "float"
+                        ? floatToString(std::get<float>(leftValue))
+                        : std::to_string(std::get<int>(leftValue));
 
-            return leftText + rightText;
-        }
+        std::string rightText = rightType == "string"
+            ? std::get<std::string>(rightValue)
+            : rightType == "bool"
+                ? (std::get<bool>(rightValue) ? "true" : "false")
+                : rightType == "char"
+                    ? std::string(1, std::get<char>(rightValue))
+                    : rightType == "float"
+                        ? floatToString(std::get<float>(rightValue))
+                        : std::to_string(std::get<int>(rightValue));
 
-    if (left.type() == typeid(int) && right.type() == typeid(int)) {
-        int leftValue = std::any_cast<int>(left);
-        int rightValue = std::any_cast<int>(right);
-
-        return leftValue - rightValue;
+        return leftText + rightText;
     }
 
-    float leftValue = left.type() == typeid(int)
-        ? static_cast<float>(std::any_cast<int>(left))
-        : std::any_cast<float>(left);
+    std::string resultType = TypeSystem::getArithmeticResultType(
+        "-", leftType, rightType
+    );
 
-    float rightValue = right.type() == typeid(int)
-        ? static_cast<float>(std::any_cast<int>(right))
-        : std::any_cast<float>(right);
+    if (resultType == "int") {
+        return std::get<int>(leftValue) - std::get<int>(rightValue);
+    }
 
-    return leftValue - rightValue;
+    return std::get<float>(leftValue) - std::get<float>(rightValue);
 }
 
 antlrcpp::Any BlagoInterpreter::visitComparisonExpression(BlagoParser::ComparisonExpressionContext* ctx) {

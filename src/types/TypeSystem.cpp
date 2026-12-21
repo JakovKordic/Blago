@@ -42,3 +42,36 @@ Value TypeSystem::convertValue(const std::string& targetType, const Value& value
         "Invalid conversion from '" + sourceType + "' to '" + targetType + "'"
     );
 }
+
+std::string TypeSystem::getArithmeticResultType(
+    const std::string& operation,
+    const std::string& leftType,
+    const std::string& rightType
+) {
+    if (leftType == rightType) {
+        if (leftType == "int" || leftType == "float") {
+            if (operation == "+" || operation == "-" ||
+                operation == "*" || operation == "/") {
+                return leftType;
+            }
+
+            if (operation == "%" && leftType == "int") {
+                return "int";
+            }
+        }
+    }
+
+    if (
+        (leftType == "int" && rightType == "float") ||
+        (leftType == "float" && rightType == "int")
+    ) {
+        throw std::runtime_error(
+            "Implicit conversion from 'int' to 'float' is not allowed."
+        );
+    }
+
+    throw std::runtime_error(
+        "Operator '" + operation + "' cannot be applied to '" +
+        leftType + "' and '" + rightType + "'."
+    );
+}
