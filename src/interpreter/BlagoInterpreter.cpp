@@ -425,13 +425,13 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
     std::string rightType = TypeSystem::getValueType(rightValue);
 
     if (ctx->PLUS()) {
-        if (
-            (leftType == "int" || leftType == "float") &&
-            (rightType == "int" || rightType == "float")
-        ) {
+        if (leftType != "string" && rightType != "string") {
             std::string resultType = TypeSystem::getArithmeticResultType(
                 "+", leftType, rightType
             );
+
+            leftValue = TypeSystem::convertValue(resultType, leftValue);
+            rightValue = TypeSystem::convertValue(resultType, rightValue);
 
             if (resultType == "int") {
                 return std::get<int>(leftValue) + std::get<int>(rightValue);
@@ -466,6 +466,9 @@ antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::Arithmeti
     std::string resultType = TypeSystem::getArithmeticResultType(
         "-", leftType, rightType
     );
+
+    leftValue = TypeSystem::convertValue(resultType, leftValue);
+    rightValue = TypeSystem::convertValue(resultType, rightValue);
 
     if (resultType == "int") {
         return std::get<int>(leftValue) - std::get<int>(rightValue);

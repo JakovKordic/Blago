@@ -79,31 +79,43 @@ Value TypeSystem::convertValue(const std::string& targetType, const Value& value
     );
 }
 
+bool TypeSystem::canImplicitlyConvert(const std::string& sourceType, const std::string& targetType){
+    if(sourceType == targetType){
+        return true;
+    }
+    auto key = std::make_pair(sourceType, targetType);
+    
+    auto it = conversions.find(key);
+    
+    return it != conversions.end();
+}
+
+bool TypeSystem::isArithmeticOperator(const std::string& operation) {
+    return operation == "+" ||
+           operation == "-" ||
+           operation == "*" ||
+           operation == "/" ||
+           operation == "%";
+}
+
 std::string TypeSystem::getArithmeticResultType(
     const std::string& operation,
     const std::string& leftType,
     const std::string& rightType
 ) {
-    if (leftType == rightType) {
-        if (leftType == "int" || leftType == "float") {
-            if (operation == "+" || operation == "-" ||
-                operation == "*" || operation == "/") {
-                return leftType;
-            }
-
-            if (operation == "%" && leftType == "int") {
-                return "int";
-            }
-        }
+    if(!isArithmeticOperator(operation)){
+        throw std::runtime_error(
+            "Unknown operator '" + operation + "'"
+        );
     }
 
-    if (
-        (leftType == "int" && rightType == "float") ||
-        (leftType == "float" && rightType == "int")
-    ) {
-        throw std::runtime_error(
-            "Implicit conversion from 'int' to 'float' is not allowed."
-        );
+    for (const std::string& candidate : {"int", "float"}) {
+        if (
+            canImplicitlyConvert(leftType, candidate) &&
+            canImplicitlyConvert(rightType, candidate)
+        ) {
+            return candidate;
+        }
     }
 
     throw std::runtime_error(

@@ -1,1 +1,1 @@
-Operator '-' cannot be applied to 'bool' and 'int'.
+Operator '-' cannot be applied to 'string' and 'int'.

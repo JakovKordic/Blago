@@ -143,3 +143,24 @@ foreach(test_name IN LISTS FUNCTION_TESTS)
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()
+
+add_executable(type_system_tests
+    unit/type_system_tests.cpp
+    ${PROJECT_SOURCE_DIR}/src/types/TypeSystem.cpp
+)
+
+target_include_directories(type_system_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+
+set(TYPE_SYSTEM_TESTS
+    value_types
+    convert_value
+    can_implicitly_convert
+    arithmetic_result_type
+)
+
+foreach(test_name IN LISTS TYPE_SYSTEM_TESTS)
+    add_test(
+        NAME type_system_${test_name}
+        COMMAND type_system_tests ${test_name}
+    )
+endforeach()
