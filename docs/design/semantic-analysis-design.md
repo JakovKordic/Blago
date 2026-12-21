@@ -90,7 +90,7 @@ int age;
 - `uninitialized` is not a value of the variable's type ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - It is distinct from `None` and `nullptr` ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - Reading a variable before initialization is a semantic error ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- After a valid assignment, the variable becomes initialized ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- After a valid assignment, the variable becomes initialized ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 
 ### 4.3. Nullable Types
 
@@ -133,7 +133,8 @@ The exact syntax for checking whether a value is present, extracting its value, 
 
 ### 5.2. Implicit Conversions
 
-- The existing implementation of conversions and arithmetic expressions needs to be refactored to follow the agreed rules ![Refactor](https://img.shields.io/badge/status-refactor-red)
+- Variable initialization, assignment, and arithmetic expressions follow the agreed rules ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Function arguments, return values, and default arguments still need to be refactored to follow the agreed rules ![Refactor](https://img.shields.io/badge/status-refactor-red)
 
 Agreed rules:
 
@@ -146,9 +147,10 @@ Agreed rules:
 Examples of the agreed principle:
 
 - Converting a narrower integer type to a wider integer type may be implicit if the entire value range is preserved ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- Converting `float` to `int` requires an explicit conversion ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- Converting `int` to `float` is considered potentially lossy and requires an explicit conversion ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- Converting `char` to `int` is allowed implicitly using the character's Unicode code point value ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- Implicit conversion from `float` to `int` is not allowed ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Implicit conversion from `int` to `float` is not allowed because it is potentially lossy ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Explicit conversions between `int` and `float`; the cast syntax is still to be defined (see Section 10) ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- Converting `char` to `int` is allowed implicitly using the character's Unicode code point value ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 
 ### 5.3. `bool` and Numeric Types
 
@@ -162,7 +164,7 @@ Examples of the agreed principle:
 
 Truthy/falsy behavior is used in conditions, but it does not represent a general implicit type conversion.
 
-- `bool` values can be used directly as conditions ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- `bool` values can be used directly as conditions ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - Numeric zero is falsy, while non-zero values are truthy ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - `0.0` and `-0.0` are falsy ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - `NaN` is truthy ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
@@ -186,19 +188,25 @@ Truthy/falsy behavior is used in conditions, but it does not represent a general
 
 - Basic arithmetic operators and their evaluation ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - Division-by-zero and modulo-by-zero protection ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
-- Integer overflow protection for division and modulo ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
-- Operand types determine the type and semantics of an operation ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- Integer overflow protection for multiplication, division, and modulo ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Floating-point overflow protection for multiplication ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Integer overflow protection for addition and subtraction ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- Floating-point overflow protection for addition, subtraction, and division ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- Operand types determine the type and semantics of an operation ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - The destination variable's type does not change how an expression is evaluated ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - `int / int` performs integer division, truncating toward zero ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - `float / float` produces a `float` ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
-- Mixed numeric operands follow the general rules for safe implicit conversions ![Refactor](https://img.shields.io/badge/status-refactor-red)
-- `int + float` is not allowed without an explicit conversion if it requires a potentially lossy conversion from `int` to `float` ![Refactor](https://img.shields.io/badge/status-refactor-red)
+- `float % float` produces a `float`, and the result takes the sign of the left operand, as in Rust ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Floating-point division or modulo by zero is a runtime error, unlike in Rust, where it produces an infinity or `NaN` ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Mixed numeric operands follow the general rules for safe implicit conversions ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- `bool` and `char` operands are converted to `int`, or to `float` when the other operand is a `float`: `true + 5` is `6` and `'a' + 'b'` is `195` ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Arithmetic between `int` and `float` is not allowed without an explicit conversion ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - Nullable arithmetic propagates `None` when an operand has no value ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 
 ### 6.2. Comparisons
 
 - Different numeric types can be compared using separate comparison rules ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- When compared with a numeric type, `char` is treated according to its Unicode code point value ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- When compared with a numeric type, `char` is treated according to its Unicode code point value ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - `bool` supports `==` and `!=`, but not relational operators ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
 - Strings are compared lexicographically according to Unicode code point values ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 - String comparisons are case-sensitive ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
