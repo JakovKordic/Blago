@@ -152,9 +152,11 @@ Examples of the agreed principle:
 
 ### 5.3. `bool` and Numeric Types
 
-- `bool` is separate from numeric types ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- No implicit conversions are allowed between `bool` and `int`/`float` ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
-- Explicit conversions may be supported separately, but their exact rules have not yet been defined ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
+- `bool` is a separate type from the numeric types ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- `bool` converts implicitly to `int`, `float`, and `char` in variable initialization and assignment: `true` becomes `1` and `false` becomes `0`; the other contexts are covered in Section 5.2 ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- When converting to `char`, the result is the character with code point 1 or 0, not `'1'` or `'0'` ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Implicit conversions from `int`, `float`, or `char` to `bool` are not allowed ![Implemented](https://img.shields.io/badge/status-implemented-2ea44f)
+- Explicit conversions to `bool` may be supported separately, but their exact rules have not yet been defined ![Planned](https://img.shields.io/badge/status-planned-lightgrey)
 
 ### 5.4. Conditions and Truthy/Falsy Behavior
 

@@ -1,6 +1,42 @@
 #include "TypeSystem.h"
 #include <stdexcept>
 
+const std::map<TypeSystem::ConversionKey, TypeSystem::ConversionFunction>
+    TypeSystem::conversions = {
+        {
+            {"bool", "int"},
+            [](const Value& value) -> Value {
+                return static_cast<int>(std::get<bool>(value));
+            }
+        },
+        {
+            {"bool", "float"},
+            [](const Value& value) -> Value {
+                return static_cast<float>(std::get<bool>(value));
+            }
+        },
+        {
+            {"bool", "char"},
+            [](const Value& value) -> Value {
+                return static_cast<char>(std::get<bool>(value) ? 1 : 0);
+            }
+        },
+        {
+            {"char", "int"},
+            [](const Value& value) -> Value {
+                return static_cast<int>(std::get<char>(value));
+            }
+        },
+        {
+            {"char", "float"},
+            [](const Value& value) -> Value {
+                return static_cast<float>(
+                    static_cast<int>(std::get<char>(value))
+                );
+            }
+        }
+    };
+
 std::string TypeSystem::getValueType(const Value& value) {
     if (std::holds_alternative<int>(value)) return "int";
     if (std::holds_alternative<float>(value)) return "float";
@@ -30,12 +66,12 @@ Value TypeSystem::convertValue(const std::string& targetType, const Value& value
         return value;
     }
 
-    if (sourceType == "char" && targetType == "int") {
-        return static_cast<int>(std::get<char>(value));
-    }
+    auto key = std::make_pair(sourceType, targetType);
 
-    if (sourceType == "char" && targetType == "float") {
-        return static_cast<float>(static_cast<int>(std::get<char>(value)));
+    auto it = conversions.find(key);
+
+    if(it != conversions.end()){
+        return it->second(value);
     }
 
     throw std::runtime_error(

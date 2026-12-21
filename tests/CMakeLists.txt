@@ -37,6 +37,11 @@ set(VARIABLE_TESTS
     variable_shadowing
     scope_lifetime
     function_scope_variables
+    bool_to_int_conversion
+    bool_to_float_conversion
+    bool_to_char_conversion
+    char_to_int_conversion
+    char_to_float_conversion
 )
 
 set(CONTROL_FLOW_TESTS

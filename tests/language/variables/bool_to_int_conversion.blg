@@ -1,0 +1,14 @@
+int yes = true;
+int no = false;
+print(yes);
+print(no);
+
+print(yes + 1);
+
+int assigned = 5;
+assigned = true;
+print(assigned);
+
+bool flag = false;
+assigned = flag;
+print(assigned);

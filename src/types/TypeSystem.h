@@ -1,6 +1,9 @@
 #pragma once
 
 #include <string>
+#include <functional>
+#include <map>
+#include <utility>
 #include "types/Variable.h"
 
 class TypeSystem {
@@ -13,4 +16,9 @@ public:
         const std::string& leftType,
         const std::string& rightType
     );
+private:
+    using ConversionKey = std::pair<std::string, std::string>;
+    using ConversionFunction = std::function<Value(const Value&)>;
+
+    static const std::map<ConversionKey, ConversionFunction> conversions;
 };
