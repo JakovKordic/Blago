@@ -15,8 +15,6 @@ print(a + b * 2);
 print((a + b) * 2);
 print(x + y);
 print(x * y);
-print(a + x);
-print(a / x);
 print(-a + b);
 print(a > b);
 print(a <= b);

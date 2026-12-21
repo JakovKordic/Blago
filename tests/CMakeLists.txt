@@ -21,6 +21,7 @@ set(EXPRESSION_TESTS
     operator_precedence
     string_edge_cases
     expression_combinations
+    mixed_numeric_types_error
 )
 
 set(VARIABLE_TESTS
@@ -79,12 +80,19 @@ foreach(test_name IN LISTS LITERAL_TESTS)
 endforeach()
 
 foreach(test_name IN LISTS EXPRESSION_TESTS)
+    if(test_name MATCHES "_error$")
+        set(expected_error_arg -DEXPECTED_ERROR=TRUE)
+    else()
+        set(expected_error_arg)
+    endif()
+
     add_test(
         NAME ${test_name}
         COMMAND ${CMAKE_COMMAND}
             -DBLAGO_EXECUTABLE=$<TARGET_FILE:blago>
             -DTEST_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.blg
             -DEXPECTED_FILE=${CMAKE_CURRENT_SOURCE_DIR}/language/expressions/${test_name}.expected
+            ${expected_error_arg}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/RunBlagoTest.cmake
     )
 endforeach()

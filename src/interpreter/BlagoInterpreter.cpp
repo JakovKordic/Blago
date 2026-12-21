@@ -386,13 +386,13 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
         return leftValue / rightValue;
     }
 
-    float leftValue = left.type() == typeid(int)
-        ? std::any_cast<int>(left)
-        : std::any_cast<float>(left);
-    float rightValue = right.type() == typeid(int)
-        ? std::any_cast<int>(right)
-        : std::any_cast<float>(right);
-    
+    if (left.type() != typeid(float) || right.type() != typeid(float)) {
+        throw std::runtime_error("Invalid operand types for arithmetic operation");
+    }
+
+    float leftValue = std::any_cast<float>(left);
+    float rightValue = std::any_cast<float>(right);
+
     if (ctx->MODULO()) {
         throw std::runtime_error("Modulo operator requires integer operands");
     }
@@ -400,11 +400,13 @@ antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
     if (ctx->MULTIPLY()) {
         return leftValue * rightValue;
     }
-    if(ctx->DIVIDE()) {
-        if( rightValue == 0.0f) {
+
+    if (ctx->DIVIDE()) {
+        if (rightValue == 0.0f) {
             throw std::runtime_error("Division by zero in division operation");
         }
     }
+
     return leftValue / rightValue;
 }
 
