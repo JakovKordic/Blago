@@ -1,1 +1,1 @@
-Runtime error: Invalid operand types for arithmetic operation
+Runtime error: Operator '*' cannot be applied to 'int' and 'float'.

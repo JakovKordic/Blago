@@ -24,6 +24,9 @@ set(EXPRESSION_TESTS
     mixed_numeric_types_error
     mixed_numeric_subtraction_error
     invalid_subtraction_types_error
+    float_modulo_by_zero_error
+    integer_multiplication_overflow_error
+    float_multiplication_overflow_error
 )
 
 set(VARIABLE_TESTS

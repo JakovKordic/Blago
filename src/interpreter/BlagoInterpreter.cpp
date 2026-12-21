@@ -1,4 +1,3 @@
-#include "BlagoInterpreter.h"
 #include <stdexcept>
 #include <exception>
 #include <any>
@@ -6,6 +5,9 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <cmath>
+#include "utils/ArithmeticUtils.h"
+#include "BlagoInterpreter.h"
 
 void BlagoInterpreter::loadFunctions(BlagoParser::ProgramContext* ctx) {
     for (auto function : ctx->functionDeclaration()) {
@@ -353,61 +355,89 @@ antlrcpp::Any BlagoInterpreter::visitFactor(BlagoParser::FactorContext* ctx) {
 antlrcpp::Any BlagoInterpreter::visitTerm(BlagoParser::TermContext* ctx) {
     if (ctx->term() == nullptr) {
         return visit(ctx->factor());
-    } 
+    }
 
     auto left = visit(ctx->term());
     auto right = visit(ctx->factor());
     
-    if (left.type() == typeid(int) && right.type() == typeid(int)) {
-        int leftValue = std::any_cast<int>(left);
-        int rightValue = std::any_cast<int>(right);
+    Value leftValue = toValue(left);
+    Value rightValue = toValue(right);
+
+    std::string leftType = TypeSystem::getValueType(leftValue);
+    std::string rightType = TypeSystem::getValueType(rightValue);
+
+    std::string resultType = TypeSystem::getArithmeticResultType(
+        ctx->MULTIPLY() ? "*" :
+        ctx->DIVIDE() ? "/" : "%",
+        leftType,
+        rightType
+    );
+    
+    leftValue = TypeSystem::convertValue(resultType, leftValue);
+    rightValue = TypeSystem::convertValue(resultType, rightValue);
+
+    if (resultType == "int") {
+        int left = std::get<int>(leftValue);
+        int right = std::get<int>(rightValue);
 
         if (ctx->MULTIPLY()) {
-            return leftValue * rightValue;
-        } 
-
-        if (ctx->MODULO()) {
-            if(rightValue == 0) {
-                throw std::runtime_error("Division by zero in modulo operation");
-            }
-            if(leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
-                throw std::runtime_error("Integer overflow in modulo operation");
-            }
-            return leftValue % rightValue;
+            return ArithmeticUtils::checkedMultiplyIntegral(left, right);
         }
-        if(ctx->DIVIDE()) {
-            if(rightValue == 0) {
+        if (ctx->DIVIDE()) {
+            if (right == 0) {
                 throw std::runtime_error("Division by zero in division operation");
             }
-            if (leftValue == std::numeric_limits<int>::min() && rightValue == -1) {
+
+            if (
+                left == std::numeric_limits<int>::min() &&
+                right == -1
+            ) {
                 throw std::runtime_error("Integer overflow in division operation");
             }
+
+            return left / right;
         }
-        return leftValue / rightValue;
-    }
+        if (ctx->MODULO()) {
+            if (right == 0) {
+                throw std::runtime_error("Division by zero in modulo operation");
+            }
 
-    if (left.type() != typeid(float) || right.type() != typeid(float)) {
-        throw std::runtime_error("Invalid operand types for arithmetic operation");
-    }
+            if (
+                left == std::numeric_limits<int>::min() &&
+                right == -1
+            ) {
+                throw std::runtime_error("Integer overflow in modulo operation");
+            }
 
-    float leftValue = std::any_cast<float>(left);
-    float rightValue = std::any_cast<float>(right);
-
-    if (ctx->MODULO()) {
-        throw std::runtime_error("Modulo operator requires integer operands");
-    }
-
-    if (ctx->MULTIPLY()) {
-        return leftValue * rightValue;
-    }
-
-    if (ctx->DIVIDE()) {
-        if (rightValue == 0.0f) {
-            throw std::runtime_error("Division by zero in division operation");
+            return left % right;
         }
     }
+    
+    if (resultType == "float") {
+        float left = std::get<float>(leftValue);
+        float right = std::get<float>(rightValue);
 
-    return leftValue / rightValue;
+        if (ctx->MULTIPLY()) {
+            return ArithmeticUtils::checkedMultiplyFloatingPoint(left, right);
+        }
+
+        if (ctx->DIVIDE()) {
+            if (right == 0.0f) {
+                throw std::runtime_error("Division by zero in division operation");
+            }
+
+            return left / right;
+        }
+
+        if (ctx->MODULO()) {
+            if (right == 0.0f) {
+                throw std::runtime_error("Division by zero in modulo operation");
+            }
+
+            return std::fmod(left, right);
+        }
+    }
+    throw std::runtime_error("Unsupported arithmetic operation");
 }
 
 antlrcpp::Any BlagoInterpreter::visitArithmeticExpression(BlagoParser::ArithmeticExpressionContext* ctx) {

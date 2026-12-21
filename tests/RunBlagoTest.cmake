@@ -6,20 +6,20 @@ execute_process(
 )
 
 if(DEFINED EXPECTED_ERROR)
-    if(result EQUAL 0)
+    # BLAGO reports errors with exit code 1; anything else is a crash.
+    if(NOT result EQUAL 1)
         message(FATAL_ERROR
-            "Expected runtime error, but execution succeeded."
+            "Expected a reported error (exit code 1), got: ${result}\n${error_output}"
         )
     endif()
 
-    file(READ "${EXPECTED_FILE}" expected_error)
+    # Everything shown in the terminal, including the error kind ("Runtime error: ").
+    set(actual_terminal "${actual_output}${error_output}")
+    file(READ "${EXPECTED_FILE}" expected_terminal)
 
-    string(STRIP "${expected_error}" expected_error)
-    string(STRIP "${error_output}" actual_error)
-
-    if(NOT actual_error MATCHES "${expected_error}")
+    if(NOT actual_terminal STREQUAL expected_terminal)
         message(FATAL_ERROR
-            "Unexpected runtime error.\nExpected:\n${expected_error}\nActual:\n${actual_error}"
+            "Error output mismatch.\nExpected:\n${expected_terminal}\nActual:\n${actual_terminal}"
         )
     endif()
 
